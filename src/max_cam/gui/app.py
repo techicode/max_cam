@@ -15,6 +15,7 @@ from typing import Any
 
 from PIL import Image, ImageTk
 
+from max_cam.calibration import ProfileStore
 from max_cam.exceptions import MaxCamError
 from max_cam.gui.session import (
     STEP_DESCRIPTIONS,
@@ -93,6 +94,8 @@ class MaxCamGuiApp:
         self.session: GuiCalibrationSession | None = None
         self._photo_live: ImageTk.PhotoImage | None = None
         self._photo_cmp: ImageTk.PhotoImage | None = None
+        self._cmp_source_image: Image.Image | None = None
+        self._cmp_last_size: tuple[int, int] = (0, 0)
 
         self._configure_window()
         self._build_variables()
@@ -235,6 +238,7 @@ class MaxCamGuiApp:
             relief="flat",
             padx=10,
             pady=4,
+            takefocus=0,
         )
         self.btn_connect.pack(side="left", padx=(0, 6))
 
@@ -247,6 +251,7 @@ class MaxCamGuiApp:
             relief="flat",
             padx=10,
             pady=4,
+            takefocus=0,
         )
         self.btn_cancel.pack(side="right")
 
@@ -295,6 +300,7 @@ class MaxCamGuiApp:
             fg="#8c96a8",
         )
         self.lbl_cmp_image.pack(fill="both", expand=True, padx=6, pady=6)
+        self.lbl_cmp_image.bind("<Configure>", self._on_cmp_resize)
 
         # Right sidebar: Stepper + Instruction card + Metrics + Action button + OBS panel
         right = ttk.Frame(body, style="Card.TFrame", width=380, padding=12)
@@ -401,6 +407,29 @@ class MaxCamGuiApp:
         hp.grid(row=2, column=1, sticky="ew", padx=(4, 0), pady=(3, 0))
         ttk.Entry(hp, textvariable=self.var_obs_host, width=12).pack(side="left")
         ttk.Entry(hp, textvariable=self.var_obs_port, width=6).pack(side="left", padx=(4, 0))
+        tk.Label(
+            obs_box,
+            text="Contraseña:",
+            bg="#222836",
+            fg="#b8c2d4",
+            font=("Segoe UI", 8),
+        ).grid(row=3, column=0, sticky="w", pady=(3, 0))
+        ttk.Entry(obs_box, textvariable=self.var_obs_pass, show="*", width=22).grid(
+            row=3, column=1, sticky="ew", padx=(4, 0), pady=(3, 0)
+        )
+        self.btn_deploy_obs = tk.Button(
+            obs_box,
+            text="Desplegar Perfil en OBS",
+            command=self.deploy_profile_to_obs,
+            bg="#3182ce",
+            fg="#ffffff",
+            font=("Segoe UI", 9, "bold"),
+            relief="flat",
+            padx=8,
+            pady=5,
+            takefocus=0,
+        )
+        self.btn_deploy_obs.grid(row=4, column=0, columnspan=2, sticky="ew", pady=(6, 0))
         obs_box.columnconfigure(1, weight=1)
 
         # Bottom status + optional live log panel
@@ -444,14 +473,35 @@ class MaxCamGuiApp:
             backups_dir=self.config.backups_dir,
         )
 
-    def connect_camera(self) -> None:
+    def connect_camera(self, *, force: bool = False) -> None:
         """Open camera/UVC session cleanly and start the background live preview loop."""
         if self._busy:
             return
+        if (
+            not force
+            and self.session is not None
+            and (
+                self.session.step is not CalibrationStep.FRAMING_BASELINE
+                or self.session.completed
+            )
+        ):
+            confirm = True
+            with suppress(tk.TclError):
+                confirm = messagebox.askyesno(
+                    "Reconectar cámara",
+                    "¿Deseas reconectar la cámara y reiniciar el asistente al Paso 1?\n\n"
+                    "Nota: si ya completaste la calibración, tu perfil .json y LUT .cube "
+                    "permanecen guardados en disco y puedes desplegarlos en OBS sin recalibrar.",
+                )
+            if not confirm:
+                return
+
         self._stop_camera_thread()
         if self.session is not None:
             self.session.cancel_and_restore()
             self.session = None
+
+        self._reset_comparison_view()
 
         cfg = self._build_session_config()
         session = GuiCalibrationSession(cfg)
@@ -553,7 +603,7 @@ class MaxCamGuiApp:
             return
         step = self.session.step
         if step is CalibrationStep.COMPLETE:
-            self._run_async(self._do_deploy_obs)
+            self.deploy_profile_to_obs()
             return
 
         handlers: dict[CalibrationStep, Callable[[], None]] = {
@@ -574,6 +624,7 @@ class MaxCamGuiApp:
     def _run_async(self, fn: Callable[[], None]) -> None:
         self._busy = True
         self.btn_action.configure(state="disabled")
+        self.btn_deploy_obs.configure(state="disabled")
         self.var_status.set("Ejecutando paso actual...")
 
         def _worker() -> None:
@@ -634,8 +685,12 @@ class MaxCamGuiApp:
             artifacts = self.session.finalize_and_capture_result()
         self._ui_queue.put(("artifacts", artifacts))
 
-    def _do_deploy_obs(self) -> None:
-        assert self.session is not None and self.session.artifacts is not None
+    def _deploy_profile_worker(self) -> None:
+        profile_name = self.var_profile.get().strip() or "dia"
+        if self.session is not None and self.session.artifacts is not None:
+            profile = self.session.artifacts.stage2.profile
+        else:
+            profile = ProfileStore(self.config.profiles_dir).load(profile_name)
         port_int = int(self.var_obs_port.get().strip() or "4455")
         deployer = OBSFilterDeployer(
             host=self.var_obs_host.get().strip() or "localhost",
@@ -643,11 +698,12 @@ class MaxCamGuiApp:
             password=self.var_obs_pass.get() or None,
         )
         rep = deployer.deploy_profile(
-            self.session.artifacts.stage2.profile,
+            profile,
             source_name=self.var_obs_source.get().strip() or "Webcam C920",
         )
         logger.info(
-            "Deployed to OBS '%s': LUT=%s, Sharpen=%s",
+            "Deployed profile '%s' to OBS '%s': LUT=%s, Sharpen=%s",
+            profile.name,
             rep.source_name,
             rep.lut_action,
             rep.sharpen_action,
@@ -659,6 +715,12 @@ class MaxCamGuiApp:
                 f"LUT={rep.lut_action}, Sharpen={rep.sharpen_action}",
             )
         )
+
+    def deploy_profile_to_obs(self) -> None:
+        """Deploy active calibration artifacts or a saved profile from disk to OBS."""
+        if self._busy:
+            return
+        self._run_async(self._deploy_profile_worker)
 
     def _poll_ui_queue(self) -> None:
         if self._stop_event.is_set() and self.session is None:
@@ -686,14 +748,64 @@ class MaxCamGuiApp:
                     self._append_log_line(str(payload))
                 elif kind == "done_step":
                     self._busy = False
+                    self.btn_deploy_obs.configure(state="normal")
                     if self.session is not None:
                         self.btn_action.configure(state="normal")
                         self._refresh_stepper_ui()
         with suppress(tk.TclError):
             self.root.after(15, self._poll_ui_queue)
 
+    def _reset_comparison_view(self) -> None:
+        self._cmp_source_image = None
+        self._photo_cmp = None
+        self._cmp_last_size = (0, 0)
+        with suppress(tk.TclError):
+            self.lbl_cmp_image.configure(
+                image="",
+                text="Aquí aparecerá la comparativa Punto Inicial vs. Resultado Final.",
+            )
+            self.notebook.select(0)
+            self.var_live_metrics.set("Conectando cámara...")
+
+    def _on_cmp_resize(self, event: Any) -> None:
+        if self._cmp_source_image is None:
+            return
+        w = int(getattr(event, "width", 0))
+        h = int(getattr(event, "height", 0))
+        if w < 120 or h < 120:
+            return
+        target = (max(320, w - 12), max(220, h - 12))
+        if target == self._cmp_last_size:
+            return
+        self._render_cmp_image(target)
+
+    def _render_cmp_image(self, max_size: tuple[int, int] | None = None) -> None:
+        if self._cmp_source_image is None:
+            return
+        if max_size is None:
+            w = self.lbl_cmp_image.winfo_width()
+            h = self.lbl_cmp_image.winfo_height()
+            max_size = (w - 12, h - 12) if w > 120 and h > 120 else (780, 500)
+        src = self._cmp_source_image
+        scale = min(max_size[0] / src.width, max_size[1] / src.height)
+        new_w = max(160, int(round(src.width * scale)))
+        new_h = max(90, int(round(src.height * scale)))
+        resized = src.resize((new_w, new_h), Image.Resampling.BILINEAR)
+        self._cmp_last_size = max_size
+        self._photo_cmp = ImageTk.PhotoImage(resized)
+        self.lbl_cmp_image.configure(image=self._photo_cmp, text="")
+
     def _render_live_sample(self, sample: LiveFrameSample) -> None:
         img = Image.fromarray(sample.display_rgb, mode="RGB")
+        lbl_w = self.lbl_live_video.winfo_width()
+        lbl_h = self.lbl_live_video.winfo_height()
+        if lbl_w > img.width + 24 and lbl_h > img.height + 24:
+            scale = min((lbl_w - 12) / img.width, (lbl_h - 12) / img.height)
+            if scale > 1.02:
+                img = img.resize(
+                    (int(round(img.width * scale)), int(round(img.height * scale))),
+                    Image.Resampling.BILINEAR,
+                )
         self._photo_live = ImageTk.PhotoImage(img)
         self.lbl_live_video.configure(image=self._photo_live, text="")
 
@@ -735,10 +847,9 @@ class MaxCamGuiApp:
         )
 
         with Image.open(artifacts.initial_vs_final_path) as cmp_img:
-            resized = cmp_img.copy()
-            resized.thumbnail((780, 500), Image.Resampling.BILINEAR)
-            self._photo_cmp = ImageTk.PhotoImage(resized)
-        self.lbl_cmp_image.configure(image=self._photo_cmp, text="")
+            self._cmp_source_image = cmp_img.copy()
+        self._cmp_last_size = (0, 0)
+        self._render_cmp_image()
         self.notebook.select(1)
 
         self.chk_lut_live.configure(state="normal")
