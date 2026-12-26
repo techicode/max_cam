@@ -2,17 +2,28 @@
   "id": "guided-gui_20261226",
   "title": "Didactic Guided Calibration GUI (max-cam gui) with Live Framing, Initial-vs-Final Capture & --log",
   "type": "feature",
-  "status": "pending",
+  "status": "complete",
   "branch": "track/guided-gui",
   "created": "2026-12-26T19:29:00-03:00",
-  "updated": "2026-12-26T19:29:00-03:00",
+  "updated": "2026-12-26T19:38:00-03:00",
+  "current_phase": 2,
+  "current_task": "2.2",
   "phases": {
     "total": 2,
-    "completed": 0
+    "completed": 2
   },
   "tasks": {
     "total": 5,
-    "completed": 0
+    "completed": 5
   },
-  "commits": []
+  "commits": [
+    "5bacdaf: feat(logging): add live flushing console/file/GUI logging helper (guided-gui_20261226)",
+    "3e6f515: feat(gui): add didactic overlays and headless GuiCalibrationSession (guided-gui_20261226)",
+    "88c1265: test(gui): verify live logging, overlays, initial-vs-final captures, and rollback (guided-gui_20261226)",
+    "dd08d25: chore(conductor): complete phase 1 of guided-gui_20261226",
+    "d458c15: feat(gui): add didactic Tkinter app with live framing, initial-vs-final comparison, and OBS deploy (guided-gui_20261226)",
+    "22d5258: feat(cli): add gui command and --log/--log-file flags (guided-gui_20261226)",
+    "313dabf: docs(readme): document max-cam gui and --log diagnostics (guided-gui_20261226)",
+    "4e7b3aa: test(gui): verify gui CLI options and --log wiring (guided-gui_20261226)"
+  ]
 }

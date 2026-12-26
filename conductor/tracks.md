@@ -7,7 +7,7 @@
 | [x] | `lut-optimizer-sim_20261226` | Synthetic Providers, Vision Metrics, Parametric LUT Optimizer & simulate CLI | 2026-12-26 | 2026-12-26 |
 | [x] | `hardware-uvc-capture_20261226` | PyAV Capture Engine, Physical UVC Backends & Hardware CLI Commands | 2026-12-26 | 2026-12-26 |
 | [x] | `calibration-cli-obs_20261226` | Interactive calibrate Wizard, Isolated obs-websocket v5 Deployment & Docs | 2026-12-26 | 2026-12-26 |
-| [ ] | `guided-gui_20261226` | Didactic Guided Calibration GUI (max-cam gui) with Live Framing, Initial-vs-Final Capture & --log | 2026-12-26 | 2026-12-26 |
+| [x] | `guided-gui_20261226` | Didactic Guided Calibration GUI (max-cam gui) with Live Framing, Initial-vs-Final Capture & --log | 2026-12-26 | 2026-12-26 |
 
 <!-- Tracks registered by /conductor-new-track -->
 

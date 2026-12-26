@@ -306,6 +306,42 @@ def _calibrate_exposure_and_gain(
     return best_exp, best_gain, *best_metrics
 
 
+def calibrate_focus_step(
+    controller: UVCController,
+    frames: FrameProvider,
+    *,
+    flush_count: int = 2,
+) -> tuple[int | None, float]:
+    """Run hardware Focus coarse+fine search around face ROI."""
+    return _calibrate_focus(controller, frames, flush_count)
+
+
+def calibrate_white_balance_step(
+    controller: UVCController,
+    frames: FrameProvider,
+    *,
+    flush_count: int = 2,
+) -> tuple[int | None, WhiteSheetReport]:
+    """Run anti-clipping exposure pre-check and 1D Kelvin White Balance search."""
+    return _calibrate_white_balance(controller, frames, flush_count)
+
+
+def calibrate_exposure_gain_step(
+    controller: UVCController,
+    frames: FrameProvider,
+    *,
+    sharp_baseline: float,
+    flush_count: int = 2,
+) -> tuple[int | None, int | None, float, float, float, float]:
+    """Run bounded Exposure + Gain optimization balancing noise, blur, and skin luma."""
+    return _calibrate_exposure_and_gain(
+        controller,
+        frames,
+        sharp_baseline=sharp_baseline,
+        flush_count=flush_count,
+    )
+
+
 def run_stage1_uvc_calibration(
     controller: UVCController,
     frames: FrameProvider,

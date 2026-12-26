@@ -3,7 +3,7 @@
 **Track ID:** `guided-gui_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [ ] Not Started
+**Status:** [x] Complete
 
 ## Overview
 
@@ -15,13 +15,13 @@ Build all GUI-independent logic so framing guides, initial/final capture saving,
 
 ### Tasks
 
-- [ ] Task 1.1: Implement `src/max_cam/logging_utils.py` (`configure_logging` with immediate-flush console + `logs/max_cam_<timestamp>.log` handlers and optional GUI log sink) and add `logs/` to `.gitignore`.
-- [ ] Task 1.2: Implement `src/max_cam/gui/overlays.py` (rule-of-thirds, eye-line, `detect_face_roi` centering feedback, white-sheet ROI traffic-light box, countdown overlay) and `src/max_cam/gui/session.py` (`CalibrationStep`, `GuiCalibrationSession` orchestrating baseline capture, Stage 1, Captures A–D, LUT optimization, final capture, `initial_vs_final.png`, and rollback safety).
-- [ ] Task 1.3: Write `tests/test_gui_session.py` verifying `--log` output, overlays, full session flow on `MockUVCController`/`MockFrameProvider`, initial/final captures, and rollback on cancellation/errors.
+- [x] Task 1.1: Implement `src/max_cam/logging_utils.py` (`configure_logging` with immediate-flush console + `logs/max_cam_<timestamp>.log` handlers and optional GUI log sink) and add `logs/` to `.gitignore`.
+- [x] Task 1.2: Implement `src/max_cam/gui/overlays.py` (rule-of-thirds, eye-line, `detect_face_roi` centering feedback, white-sheet ROI traffic-light box, countdown overlay) and `src/max_cam/gui/session.py` (`CalibrationStep`, `GuiCalibrationSession` orchestrating baseline capture, Stage 1, Captures A–D, LUT optimization, final capture, `initial_vs_final.png`, and rollback safety).
+- [x] Task 1.3: Write `tests/test_gui_session.py` verifying `--log` output, overlays, full session flow on `MockUVCController`/`MockFrameProvider`, initial/final captures, and rollback on cancellation/errors.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/guided-gui`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/guided-gui`.
 
 ## Phase 2: Didactic Tkinter App (`src/max_cam/gui/app.py`), `max-cam gui` CLI & Docs
 
@@ -29,18 +29,18 @@ Build the `tkinter` + `Pillow` application window, connect `max-cam gui`, docume
 
 ### Tasks
 
-- [ ] Task 2.1: Implement `src/max_cam/gui/app.py` (`MaxCamGuiApp` with camera/demo/range/style controls, live video canvas with didactic overlays, step-by-step Spanish instructions, live metrics, Initial-vs-Final visual comparison viewer, live LUT preview toggle, `deploy-obs` dialog, live `--log` drawer, and safe close rollback) and export in `src/max_cam/gui/__init__.py`.
-- [ ] Task 2.2: Wire `max-cam gui` (`--profile`, `--device`, `--style`, `--color-range`, `--demo`, `--log`, `--log-file`) in `src/max_cam/cli.py`, update `README.md`, and write `tests/test_gui_cli.py`.
+- [x] Task 2.1: Implement `src/max_cam/gui/app.py` (`MaxCamGuiApp` with camera/demo/range/style controls, live video canvas with didactic overlays, step-by-step Spanish instructions, live metrics, Initial-vs-Final visual comparison viewer, live LUT preview toggle, `deploy-obs` dialog, live `--log` drawer, and safe close rollback) and export in `src/max_cam/gui/__init__.py`.
+- [x] Task 2.2: Wire `max-cam gui` (`--profile`, `--device`, `--style`, `--color-range`, `--demo`, `--log`, `--log-file`) in `src/max_cam/cli.py`, update `README.md`, and write `tests/test_gui_cli.py`.
 
 ### Verification
 
-- [ ] `uv run pytest`, `uv run ruff check src tests`, and live `uv run max-cam gui --demo --log` smoke verification pass cleanly.
+- [x] `uv run pytest`, `uv run ruff check src tests`, and live `uv run max-cam gui --demo --log` smoke verification pass cleanly.
 
 ## Final Verification
 
-- [ ] All acceptance criteria in [spec.md](./spec.md) met.
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly on `main`.
-- [ ] `conductor/tracks.md` and track status updated, `track/guided-gui` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
+- [x] All acceptance criteria in [spec.md](./spec.md) met.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly on `main`.
+- [x] `conductor/tracks.md` and track status updated, `track/guided-gui` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
 
 ---
 

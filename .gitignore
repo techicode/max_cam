@@ -21,6 +21,8 @@ captures/
 output/
 profiles/
 backups/
+logs/
+*.log
 *.cube
 before_after*.png
 

@@ -19,6 +19,8 @@ from max_cam.calibration import (
 from max_cam.capture import PyAVFrameProvider, run_live_preview
 from max_cam.color import identity_lut, read_cube
 from max_cam.exceptions import MaxCamError
+from max_cam.gui import GuiSessionConfig, launch_gui
+from max_cam.logging_utils import configure_logging, shutdown_logging
 from max_cam.models import ColorRange, ColorStyle
 from max_cam.obs import OBSFilterDeployer
 from max_cam.uvc import create_uvc_controller, discover_uvc_devices
@@ -116,8 +118,18 @@ def calibrate(
         bool,
         typer.Option("--interactive/--no-prompt", help="Wait for Enter prompts between steps."),
     ] = True,
+    log: Annotated[
+        bool,
+        typer.Option("--log", help="Enable live console and file (logs/) diagnostic logging."),
+    ] = False,
+    log_file: Annotated[
+        Path | None,
+        typer.Option("--log-file", help="Explicit file path for live diagnostic logs."),
+    ] = None,
 ) -> None:
     """Run full Stage 1 (UVC) + Stage 2 (4-capture LUT) calibration wizard."""
+    if log or log_file is not None:
+        configure_logging(enabled=True, log_file=log_file)
     try:
         report = run_interactive_calibration(
             profile_name=profile,
@@ -140,6 +152,9 @@ def calibrate(
     except KeyboardInterrupt as exc:
         console.print("[yellow]Calibración cancelada. Estado UVC inicial restaurado.[/yellow]")
         raise typer.Exit(code=130) from exc
+    finally:
+        if log or log_file is not None:
+            shutdown_logging()
 
     s1 = report.stage1
     opt = report.stage2.optimization
@@ -359,6 +374,73 @@ def list_devices() -> None:
             console.print(table)
         except MaxCamError as exc:
             console.print(f"[yellow]{dev.name} ({dev.backend}): {exc}[/yellow]")
+
+
+@app.command()
+def gui(
+    profile: Annotated[
+        str,
+        typer.Option("--profile", "-p", help="Profile name (e.g. dia, noche)."),
+    ] = "dia",
+    device: Annotated[
+        str | None,
+        typer.Option("--device", "-d", help="Camera name or ID."),
+    ] = None,
+    style: Annotated[
+        ColorStyle,
+        typer.Option("--style", help="Subtle color preset on top of neutral calibration."),
+    ] = ColorStyle.NEUTRAL,
+    color_range: Annotated[
+        ColorRange,
+        typer.Option("--color-range", help="Target OBS color range (partial or full)."),
+    ] = ColorRange.PARTIAL,
+    demo: Annotated[
+        bool,
+        typer.Option("--demo", help="Run GUI with synthetic camera/UVC providers (no hardware)."),
+    ] = False,
+    demo_scene: Annotated[
+        str,
+        typer.Option("--demo-scene", help="Synthetic scene preset when --demo is enabled."),
+    ] = "cool_blue_tint",
+    log: Annotated[
+        bool,
+        typer.Option("--log", help="Enable live console, file (logs/), and in-GUI logging."),
+    ] = False,
+    log_file: Annotated[
+        Path | None,
+        typer.Option("--log-file", help="Explicit file path for live diagnostic logs."),
+    ] = None,
+    countdown: Annotated[
+        int,
+        typer.Option("--countdown", help="Countdown seconds before Stage 2 captures."),
+    ] = 3,
+    auto_walkthrough: Annotated[
+        bool,
+        typer.Option(
+            "--auto-walkthrough",
+            hidden=True,
+            help="Automatically execute all demo steps and close (for smoke verification).",
+        ),
+    ] = False,
+) -> None:
+    """Launch the didactic guided calibration GUI with live framing and Initial-vs-Final capture."""
+    cfg = GuiSessionConfig(
+        profile_name=profile,
+        device=device,
+        style=style,
+        color_range=color_range,
+        demo_mode=demo,
+        demo_scene=demo_scene,
+    )
+    active_log = launch_gui(
+        cfg,
+        countdown_s=countdown,
+        show_log_panel=log or (log_file is not None),
+        log_file=log_file,
+        auto_demo_walkthrough=auto_walkthrough and demo,
+    )
+    if active_log is not None:
+        console.print(f"[cyan]Log guardado en: {active_log}[/cyan]")
 
 
 @app.command()
