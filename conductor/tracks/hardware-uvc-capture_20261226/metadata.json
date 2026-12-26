@@ -2,25 +2,30 @@
   "id": "hardware-uvc-capture_20261226",
   "title": "PyAV Capture Engine, Physical UVC Backends & Hardware CLI Commands",
   "type": "feature",
-  "status": "in_progress",
+  "status": "complete",
   "branch": "track/hardware-uvc-capture",
   "created": "2026-12-26T18:53:00-03:00",
-  "updated": "2026-12-26T19:00:00-03:00",
+  "updated": "2026-12-26T19:06:00-03:00",
   "current_phase": 3,
-  "current_task": "3.1",
+  "current_task": "3.2",
   "phases": {
     "total": 3,
-    "completed": 2
+    "completed": 3
   },
   "tasks": {
     "total": 7,
-    "completed": 5
+    "completed": 7
   },
   "commits": [
     "18a26d2: feat(capture): add PyAVFrameProvider with Rec.709 Partial/Full parity and device parsers (hardware-uvc-capture_20261226)",
     "5526a32: test(capture): verify Rec.709 range conversion, MJPEG options, and CameraBusyError (hardware-uvc-capture_20261226)",
     "84c274f: chore(conductor): complete phase 1 of hardware-uvc-capture_20261226",
     "ab906fb: feat(uvc): add Windows DirectShow COM, Linux v4l2-ctl, and platform UVC factory (hardware-uvc-capture_20261226)",
-    "e103a72: test(uvc): verify DirectShow COM mocks, v4l2-ctl parsing, and OS dispatch (hardware-uvc-capture_20261226)"
+    "e103a72: test(uvc): verify DirectShow COM mocks, v4l2-ctl parsing, and OS dispatch (hardware-uvc-capture_20261226)",
+    "ff8791d: chore(conductor): complete phase 2 of hardware-uvc-capture_20261226",
+    "954ec93: fix(uvc): wrap DirectShow filter binding errors in UVCControlError (hardware-uvc-capture_20261226)",
+    "88440be: feat(capture): add live side-by-side LUT+Sharpen preview runner (hardware-uvc-capture_20261226)",
+    "d020a91: feat(cli): wire list-devices, apply-uvc, restore-backup, and preview commands (hardware-uvc-capture_20261226)",
+    "ce63bd7: test(cli): verify hardware commands and live preview via mocks (hardware-uvc-capture_20261226)"
   ]
 }

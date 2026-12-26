@@ -5,7 +5,7 @@
 | [x] | `scaffold-core_20261226` | Core Project Scaffold, Schemas, Interfaces & Profile/Backup Manager | 2026-12-26 | 2026-12-26 |
 | [x] | `color-engine_20261226` | Color Space Math, Clean-Room OBS Parity Filters & .cube I/O | 2026-12-26 | 2026-12-26 |
 | [x] | `lut-optimizer-sim_20261226` | Synthetic Providers, Vision Metrics, Parametric LUT Optimizer & simulate CLI | 2026-12-26 | 2026-12-26 |
-| [~] | `hardware-uvc-capture_20261226` | PyAV Capture Engine, Physical UVC Backends & Hardware CLI Commands | 2026-12-26 | 2026-12-26 |
+| [x] | `hardware-uvc-capture_20261226` | PyAV Capture Engine, Physical UVC Backends & Hardware CLI Commands | 2026-12-26 | 2026-12-26 |
 
 <!-- Tracks registered by /conductor-new-track -->
 

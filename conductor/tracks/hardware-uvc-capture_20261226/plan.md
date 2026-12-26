@@ -3,7 +3,7 @@
 **Track ID:** `hardware-uvc-capture_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [~] In Progress
+**Status:** [x] Complete
 
 ## Overview
 
@@ -42,18 +42,18 @@ Implement live side-by-side preview and connect all 4 hardware management comman
 
 ### Tasks
 
-- [ ] Task 3.1: Implement `src/max_cam/capture/preview_live.py` (live Raw vs. `apply_obs_pipeline` comparison runner) and wire `list-devices`, `apply-uvc`, `restore-backup`, and `preview` in `src/max_cam/cli.py`.
-- [ ] Task 3.2: Write `tests/test_hardware_cli.py` testing all 4 commands via `CliRunner` with mocked UVC/PyAV providers and bounded live preview execution.
+- [x] Task 3.1: Implement `src/max_cam/capture/preview_live.py` (live Raw vs. `apply_obs_pipeline` comparison runner) and wire `list-devices`, `apply-uvc`, `restore-backup`, and `preview` in `src/max_cam/cli.py`.
+- [x] Task 3.2: Write `tests/test_hardware_cli.py` testing all 4 commands via `CliRunner` with mocked UVC/PyAV providers and bounded live preview execution.
 
 ### Verification
 
-- [ ] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam --help` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
+- [x] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam --help` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
 
 ## Final Verification
 
-- [ ] All acceptance criteria in [spec.md](./spec.md) met.
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly.
-- [ ] `conductor/tracks.md` and track status updated, `track/hardware-uvc-capture` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
+- [x] All acceptance criteria in [spec.md](./spec.md) met.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly.
+- [x] `conductor/tracks.md` and track status updated, `track/hardware-uvc-capture` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
 
 ---
 

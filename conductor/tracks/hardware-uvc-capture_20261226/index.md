@@ -1,7 +1,7 @@
 # Track: PyAV Capture Engine, Physical UVC Backends & Hardware CLI Commands
 
 **ID:** `hardware-uvc-capture_20261226`
-**Status:** In Progress (Phase 2/3 complete)
+**Status:** Complete
 
 ## Documents
 
@@ -10,8 +10,8 @@
 
 ## Progress
 
-- Phases: 2/3 complete
-- Tasks: 5/7 complete
+- Phases: 3/3 complete
+- Tasks: 7/7 complete
 
 ## Quick Links
 
