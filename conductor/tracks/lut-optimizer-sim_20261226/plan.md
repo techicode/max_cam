@@ -3,7 +3,7 @@
 **Track ID:** `lut-optimizer-sim_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [ ] Not Started
+**Status:** [x] Complete
 
 ## Overview
 
@@ -15,13 +15,13 @@ Build realistic hardware-free simulation primitives with rollback support and ph
 
 ### Tasks
 
-- [ ] Task 1.1: Implement `src/max_cam/uvc/mock.py` (`MockUVCController` with dynamic control specs, optional `settle_ms` simulation, auto-mode toggling, snapshot/restore) and export in `src/max_cam/uvc/__init__.py`.
-- [ ] Task 1.2: Implement `src/max_cam/capture/mock.py` (`SyntheticSceneProfile` presets and `MockFrameProvider` reacting to `Focus`, `White Balance`, `Exposure`, `Gain`, and shot stages A/B/C/D) and export in `src/max_cam/capture/__init__.py`.
-- [ ] Task 1.3: Write `tests/test_mocks.py` verifying dynamic specs, physical response to UVC changes, and rollback via `uvc_rollback_guard` on errors and `KeyboardInterrupt`.
+- [x] Task 1.1: Implement `src/max_cam/uvc/mock.py` (`MockUVCController` with dynamic control specs, optional `settle_ms` simulation, auto-mode toggling, snapshot/restore) and export in `src/max_cam/uvc/__init__.py`.
+- [x] Task 1.2: Implement `src/max_cam/capture/mock.py` (`SyntheticSceneProfile` presets and `MockFrameProvider` reacting to `Focus`, `White Balance`, `Exposure`, `Gain`, and shot stages A/B/C/D) and export in `src/max_cam/capture/__init__.py`.
+- [x] Task 1.3: Write `tests/test_mocks.py` verifying dynamic specs, physical response to UVC changes, and rollback via `uvc_rollback_guard` on errors and `KeyboardInterrupt`.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
 
 ## Phase 2: Computer Vision Metrics (`src/max_cam/vision/`)
 
@@ -29,12 +29,12 @@ Implement face/skin ROI detection, white-sheet anti-clipping validation, sharpne
 
 ### Tasks
 
-- [ ] Task 2.1: Implement `src/max_cam/vision/metrics.py` (`detect_face_roi`, `evaluate_white_sheet_roi`, `laplacian_sharpness`, `temporal_noise_std`, `motion_blur_score`, `skin_clipping_and_luma`, `evaluate_skin_tone_ycbcr`) and export in `src/max_cam/vision/__init__.py`.
-- [ ] Task 2.2: Write `tests/test_vision.py` testing white-sheet clipping/underexposure detection, Laplacian sharpness focus peak, temporal noise, motion blur, and YCbCr skin-tone angle.
+- [x] Task 2.1: Implement `src/max_cam/vision/metrics.py` (`detect_face_roi`, `evaluate_white_sheet_roi`, `laplacian_sharpness`, `temporal_noise_std`, `motion_blur_score`, `skin_clipping_and_luma`, `evaluate_skin_tone_ycbcr`) and export in `src/max_cam/vision/__init__.py`.
+- [x] Task 2.2: Write `tests/test_vision.py` testing white-sheet clipping/underexposure detection, Laplacian sharpness focus peak, temporal noise, motion blur, and YCbCr skin-tone angle.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
 
 ## Phase 3: Parametric Regularized LUT Optimizer (`src/max_cam/color/optimizer.py`)
 
@@ -42,12 +42,12 @@ Build the monotonic PCHIP LUT optimizer in Oklab + YCbCr with shadow/highlight r
 
 ### Tasks
 
-- [ ] Task 3.1: Implement `src/max_cam/color/optimizer.py` (`FourCaptureBundle`, `LUTOptimizationResult`, `optimize_lut_from_captures`) using `PchipInterpolator`, bounded shadow slope, deep-shadow chroma roll-off (`luma < 0.06`), Capture C filmic highlight roll-off, and presets (`neutral`, `warm_natural`, `filmic`).
-- [ ] Task 3.2: Write `tests/test_optimizer.py` verifying degraded scenes (cool tint, washed grey veil, clipped forehead, dark shadows) achieve measurable Oklab/exposure improvement using the `.cube` reloaded from disk and verified with `verify_cube_file`.
+- [x] Task 3.1: Implement `src/max_cam/color/optimizer.py` (`FourCaptureBundle`, `LUTOptimizationResult`, `optimize_lut_from_captures`) using `PchipInterpolator`, bounded shadow slope, deep-shadow chroma roll-off (`luma < 0.06`), Capture C filmic highlight roll-off, and presets (`neutral`, `warm_natural`, `filmic`).
+- [x] Task 3.2: Write `tests/test_optimizer.py` verifying degraded scenes (cool tint, washed grey veil, clipped forehead, dark shadows) achieve measurable Oklab/exposure improvement using the `.cube` reloaded from disk and verified with `verify_cube_file`.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
 
 ## Phase 4: Calibration Pipeline & `simulate` CLI Command
 
@@ -55,18 +55,18 @@ Implement the reusable Stage 1 + Stage 2 pipeline and wire `max-cam simulate` en
 
 ### Tasks
 
-- [ ] Task 4.1: Implement `src/max_cam/calibration/pipeline.py` (`run_stage1_uvc_calibration` sequential Focus/WB/Exposure+Gain search and `run_stage2_lut_calibration` 4-capture LUT build, versioned `.cube` export + mandatory verification, `before_after.png`, and `ProfileConfig` persistence).
-- [ ] Task 4.2: Wire `max-cam simulate` in `src/max_cam/cli.py` and write `tests/test_simulate.py` verifying full pipeline execution and CLI metrics reporting.
+- [x] Task 4.1: Implement `src/max_cam/calibration/pipeline.py` (`run_stage1_uvc_calibration` sequential Focus/WB/Exposure+Gain search and `run_stage2_lut_calibration` 4-capture LUT build, versioned `.cube` export + mandatory verification, `before_after.png`, and `ProfileConfig` persistence).
+- [x] Task 4.2: Wire `max-cam simulate` in `src/max_cam/cli.py` and write `tests/test_simulate.py` verifying full pipeline execution and CLI metrics reporting.
 
 ### Verification
 
-- [ ] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam simulate` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
+- [x] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam simulate` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
 
 ## Final Verification
 
-- [ ] All acceptance criteria in [spec.md](./spec.md) met.
-- [ ] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam simulate` pass cleanly.
-- [ ] `conductor/tracks.md` and track status updated, `track/lut-optimizer-sim` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
+- [x] All acceptance criteria in [spec.md](./spec.md) met.
+- [x] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam simulate` pass cleanly.
+- [x] `conductor/tracks.md` and track status updated, `track/lut-optimizer-sim` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
 
 ---
 

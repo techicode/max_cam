@@ -7,8 +7,10 @@ from typing import Annotated
 
 import typer
 from rich.console import Console
+from rich.table import Table
 
 from max_cam import __version__
+from max_cam.calibration import run_simulation
 from max_cam.models import ColorRange, ColorStyle
 
 app = typer.Typer(
@@ -124,6 +126,16 @@ def list_devices() -> None:
 
 @app.command()
 def simulate(
+    scene: Annotated[
+        str,
+        typer.Option(
+            "--scene",
+            help=(
+                "Synthetic degraded scenario (cool_blue_tint, washed_grey_veil, "
+                "low_exposure_noise)."
+            ),
+        ),
+    ] = "cool_blue_tint",
     style: Annotated[
         ColorStyle,
         typer.Option("--style", help="Color preset to evaluate in synthetic simulation."),
@@ -141,5 +153,58 @@ def simulate(
     ] = Path("output/simulate"),
 ) -> None:
     """Run end-to-end calibration pipeline with synthetic providers (no hardware)."""
-    _ = (style, color_range, output_dir)
-    _not_implemented_yet("simulate", "Track 3 (lut-optimizer-sim)")
+    try:
+        report = run_simulation(
+            scene_name=scene,
+            profile_name=f"sim_{scene}",
+            style=style,
+            color_range=color_range,
+            output_dir=output_dir,
+        )
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=2) from exc
+
+    s1 = report.stage1
+    opt = report.stage2.optimization
+
+    table = Table(title=f"AutoCamCal-OBS Simulation ({report.scene_name} | {style.value})")
+    table.add_column("Metric", style="cyan")
+    table.add_column("Before", justify="right")
+    table.add_column("After", justify="right", style="green")
+
+    table.add_row(
+        "White-sheet Oklab Chroma dE",
+        f"{opt.before_white_delta_e:.4f}",
+        f"{opt.after_white_delta_e:.4f}",
+    )
+    table.add_row(
+        "Skin Luma (Rec.709)",
+        f"{opt.before_skin_luma:.3f}",
+        f"{opt.after_skin_luma:.3f}",
+    )
+    table.add_row(
+        "Skin YCbCr Angle Error (deg)",
+        f"{opt.before_skin_angle_err:.2f}",
+        f"{opt.after_skin_angle_err:.2f}",
+    )
+    table.add_row(
+        "Close-up Clipped Fraction",
+        f"{opt.before_closeup_clipped:.4f}",
+        f"{opt.after_closeup_clipped:.4f}",
+    )
+    table.add_row(
+        "Black Floor (P02 Luma)",
+        f"{opt.before_black_p02:.3f}",
+        f"{opt.after_black_p02:.3f}",
+    )
+    console.print(table)
+    console.print(
+        f"UVC -> Focus={s1.focus_value}, WB={s1.white_balance_kelvin}K, "
+        f"Exposure={s1.exposure_value}, Gain={s1.gain_value}"
+    )
+    console.print(
+        f"Artifacts -> LUT={report.stage2.lut_path} | "
+        f"Preview={report.stage2.before_after_path} | "
+        f"Profile={report.stage2.profile_path}"
+    )
