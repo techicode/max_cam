@@ -31,7 +31,15 @@ uv sync
    ```bash
    uv run max-cam list-devices
    ```
-3. Ejecuta el asistente guiado (Etapa 1 física UVC + Etapa 2 de 4 tomas):
+3. Inicia la **GUI didáctica** (recomendado para verificar tu postura, apuntado de cámara y comparar Punto Inicial vs. Resultado Final) o usa la CLI:
+   ```bash
+   # GUI con cámara real y log en vivo (consola + logs/ + panel inferior)
+   uv run max-cam gui --profile dia --color-range partial --style neutral --log
+
+   # GUI en modo demo sin cámara física (para probar el flujo completo)
+   uv run max-cam gui --demo --log
+   ```
+   O por consola directamente:
    ```bash
    uv run max-cam calibrate --profile dia --color-range partial --style neutral
    ```
@@ -55,6 +63,7 @@ uv sync
 
 | Comando | Descripción |
 | --- | --- |
+| `max-cam gui` | Abre la GUI didáctica con cámara en vivo, guías de encuadre, captura inicial vs. resultado final y `--log`. |
 | `max-cam list-devices` | Lista cámaras detectadas y rangos UVC dinámicos (`min`, `max`, `step`, `default`, `current`). |
 | `max-cam calibrate` | Asistente completo standalone (Etapa 1 UVC + Etapa 2 de 4 tomas + `.cube` + `before_after.png` + perfil JSON). |
 | `max-cam preview <perfil>` | Vista previa en vivo lado a lado (señal cruda vs. LUT + Sharpen) sin OBS. |
