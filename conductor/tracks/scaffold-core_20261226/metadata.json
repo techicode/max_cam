@@ -2,16 +2,26 @@
   "id": "scaffold-core_20261226",
   "title": "Core Project Scaffold, Schemas, Interfaces & Profile/Backup Manager",
   "type": "feature",
-  "status": "pending",
+  "status": "complete",
   "branch": "track/scaffold-core",
   "created": "2026-12-26T18:23:30-03:00",
-  "updated": "2026-12-26T18:23:30-03:00",
+  "updated": "2026-12-26T18:31:00-03:00",
+  "current_phase": 3,
+  "current_task": "3.3",
   "phases": {
     "total": 3,
-    "completed": 0
+    "completed": 3
   },
   "tasks": {
     "total": 8,
-    "completed": 0
-  }
+    "completed": 8
+  },
+  "commits": [
+    "dca8222: chore(scaffold): initialize uv project, package layout, and smoke test (scaffold-core_20261226)",
+    "83d4c90: feat(core): add domain exceptions, Pydantic schemas, and UVC/Frame interfaces (scaffold-core_20261226)",
+    "aeeb2d1: test(core): verify schemas, bounds, and hardware interface contracts (scaffold-core_20261226)",
+    "10eb9ad: feat(store): add atomic ProfileStore, UVCBackupManager, and uvc_rollback_guard (scaffold-core_20261226)",
+    "b586418: feat(cli): register base Typer commands and version flag (scaffold-core_20261226)",
+    "494908a: test(core): verify atomic persistence, rollback guard, and CLI help (scaffold-core_20261226)"
+  ]
 }

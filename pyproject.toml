@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "max-cam"
+version = "0.1.0"
+description = "AutoCamCal-OBS: Standalone UVC webcam calibrator and 3D LUT generator for OBS Studio"
+readme = "plan.md"
+requires-python = ">=3.11"
+dependencies = [
+    "av>=13.0",
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "opencv-python>=4.10",
+    "Pillow>=10.0",
+    "pydantic>=2.7",
+    "typer>=0.12",
+    "rich>=13.7",
+    "comtypes>=1.4; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+obs = [
+    "obsws-python>=1.7",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+max-cam = "max_cam.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/max_cam"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
