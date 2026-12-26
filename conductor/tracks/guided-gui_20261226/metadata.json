@@ -1,0 +1,18 @@
+{
+  "id": "guided-gui_20261226",
+  "title": "Didactic Guided Calibration GUI (max-cam gui) with Live Framing, Initial-vs-Final Capture & --log",
+  "type": "feature",
+  "status": "pending",
+  "branch": "track/guided-gui",
+  "created": "2026-12-26T19:29:00-03:00",
+  "updated": "2026-12-26T19:29:00-03:00",
+  "phases": {
+    "total": 2,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 5,
+    "completed": 0
+  },
+  "commits": []
+}
