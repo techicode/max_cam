@@ -3,7 +3,7 @@
 **Track ID:** `hardware-uvc-capture_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [ ] Not Started
+**Status:** [~] In Progress
 
 ## Overview
 
@@ -15,12 +15,12 @@ Implement FFmpeg/PyAV `MJPEG` capture with explicit `Rec. 709` + `Partial`/`Full
 
 ### Tasks
 
-- [ ] Task 1.1: Implement `src/max_cam/capture/pyav.py` (`PyAVFrameProvider`, `list_av_video_devices`) supporting `dshow`/`v4l2`, explicit `Rec. 709` (`itu709`) and `Partial` (`mpeg`) / `Full` (`jpeg`), `flush_buffer`, and `CameraBusyError` translation.
-- [ ] Task 1.2: Export `PyAVFrameProvider` in `src/max_cam/capture/__init__.py` and write `tests/test_pyav_capture.py` verifying `av.open` parameters, color range/space reformatting, buffer flush, and locked-camera detection via mocks.
+- [x] Task 1.1: Implement `src/max_cam/capture/pyav.py` (`PyAVFrameProvider`, `list_av_video_devices`) supporting `dshow`/`v4l2`, explicit `Rec. 709` (`itu709`) and `Partial` (`mpeg`) / `Full` (`jpeg`), `flush_buffer`, and `CameraBusyError` translation.
+- [x] Task 1.2: Export `PyAVFrameProvider` in `src/max_cam/capture/__init__.py` and write `tests/test_pyav_capture.py` verifying `av.open` parameters, color range/space reformatting, buffer flush, and locked-camera detection via mocks.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
 
 ## Phase 2: Windows DirectShow COM & Linux `v4l2-ctl` UVC Backends (`src/max_cam/uvc/`)
 

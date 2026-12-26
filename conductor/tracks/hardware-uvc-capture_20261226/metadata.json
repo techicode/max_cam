@@ -2,17 +2,22 @@
   "id": "hardware-uvc-capture_20261226",
   "title": "PyAV Capture Engine, Physical UVC Backends & Hardware CLI Commands",
   "type": "feature",
-  "status": "pending",
+  "status": "in_progress",
   "branch": "track/hardware-uvc-capture",
   "created": "2026-12-26T18:53:00-03:00",
-  "updated": "2026-12-26T18:53:00-03:00",
+  "updated": "2026-12-26T18:56:00-03:00",
+  "current_phase": 2,
+  "current_task": "2.1",
   "phases": {
     "total": 3,
-    "completed": 0
+    "completed": 1
   },
   "tasks": {
     "total": 7,
-    "completed": 0
+    "completed": 2
   },
-  "commits": []
+  "commits": [
+    "18a26d2: feat(capture): add PyAVFrameProvider with Rec.709 Partial/Full parity and device parsers (hardware-uvc-capture_20261226)",
+    "5526a32: test(capture): verify Rec.709 range conversion, MJPEG options, and CameraBusyError (hardware-uvc-capture_20261226)"
+  ]
 }
