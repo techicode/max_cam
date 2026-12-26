@@ -23,10 +23,10 @@ Centro de navegación y contexto del proyecto **AutoCamCal-OBS**.
 ## Tracks Activos
 
 - [x] [`scaffold-core_20261226` — Core Project Scaffold, Schemas, Interfaces & Profile/Backup Manager](./tracks/scaffold-core_20261226/index.md)
-- [ ] [`color-engine_20261226` — Color Space Math, Clean-Room OBS Parity Filters & .cube I/O](./tracks/color-engine_20261226/index.md)
+- [x] [`color-engine_20261226` — Color Space Math, Clean-Room OBS Parity Filters & .cube I/O](./tracks/color-engine_20261226/index.md)
 
 <!-- Auto-populated by /conductor-new-track -->
 
 ## Próximo Paso
 
-Ejecutar `/conductor-implement color-engine_20261226` para implementar el **Track 2 (`color-engine_20261226`)** en la rama `track/color-engine`.
+Ejecutar `/conductor-new-track` para crear la especificación y el plan de implementación del **Track 3 (`lut-optimizer-sim`)**.

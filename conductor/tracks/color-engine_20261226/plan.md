@@ -3,7 +3,7 @@
 **Track ID:** `color-engine_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [ ] Not Started
+**Status:** [x] Complete
 
 ## Overview
 
@@ -15,12 +15,12 @@ Implement vectorized perceptual and broadcast color-space transforms required fo
 
 ### Tasks
 
-- [ ] Task 1.1: Implement `src/max_cam/color/spaces.py` (`srgb_to_linear`, `linear_to_srgb`, `linear_rgb_to_oklab`, `oklab_to_linear_rgb`, `srgb_to_oklab`, `oklab_delta_e`, `srgb_to_ycbcr_bt709`, `skin_tone_angle_deg`).
-- [ ] Task 1.2: Write `tests/test_color_spaces.py` verifying sRGB ↔ Linear ↔ Oklab round-trips, D65 neutral grey invariance, Rec.709 neutral `(Cb=0, Cr=0)`, and YCbCr skin-tone angle (~123°).
+- [x] Task 1.1: Implement `src/max_cam/color/spaces.py` (`srgb_to_linear`, `linear_to_srgb`, `linear_rgb_to_oklab`, `oklab_to_linear_rgb`, `srgb_to_oklab`, `oklab_delta_e`, `srgb_to_ycbcr_bt709`, `skin_tone_angle_deg`).
+- [x] Task 1.2: Write `tests/test_color_spaces.py` verifying sRGB ↔ Linear ↔ Oklab round-trips, D65 neutral grey invariance, Rec.709 neutral `(Cb=0, Cr=0)`, and YCbCr skin-tone angle (~123°).
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
 
 ## Phase 2: Clean-Room OBS Parity Filters (`obs_filters.py`)
 
@@ -28,12 +28,12 @@ Implement clean-room NumPy equivalents of OBS `clut_filter` and `sharpness_filte
 
 ### Tasks
 
-- [ ] Task 2.1: Implement `src/max_cam/color/obs_filters.py` (`apply_lut_trilinear`, `apply_sharpen`, `apply_obs_pipeline`) applying trilinear 3D LUT interpolation in `[0, 1]` sRGB + `lerp` blending followed by spatial `Sharpen`.
-- [ ] Task 2.2: Write `tests/test_obs_filters.py` verifying identity LUT invariance, `lerp` amount blending, post-LUT sharpen ordering, and exact numerical parity against an independent pure-Python reference trilinear evaluator.
+- [x] Task 2.1: Implement `src/max_cam/color/obs_filters.py` (`apply_lut_trilinear`, `apply_sharpen`, `apply_obs_pipeline`) applying trilinear 3D LUT interpolation in `[0, 1]` sRGB + `lerp` blending followed by spatial `Sharpen`.
+- [x] Task 2.2: Write `tests/test_obs_filters.py` verifying identity LUT invariance, `lerp` amount blending, post-LUT sharpen ordering, and exact numerical parity against an independent pure-Python reference trilinear evaluator.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
 
 ## Phase 3: `.cube` I/O, Mandatory Post-Export Verification & `before_after.png`
 
@@ -41,19 +41,19 @@ Implement Adobe `.cube` 1.0 (`33x33x33`) serialization, strict post-write disk v
 
 ### Tasks
 
-- [ ] Task 3.1: Implement `src/max_cam/color/cube.py` (`identity_lut`, `versioned_lut_filename`, `write_cube`, `read_cube`, `verify_cube_file`, `CubeValidationReport`) enforcing `LUT_3D_SIZE 33`, zero `NaN`/`Inf`, `[0, 1]` bounds, 3-axis monotonicity, and 8 RGB corner sanity via trilinear re-evaluation.
-- [ ] Task 3.2: Implement `src/max_cam/color/preview_image.py` (`render_before_after`, `save_before_after_png`) with Pillow and export clean public API in `src/max_cam/color/__init__.py`.
-- [ ] Task 3.3: Write `tests/test_cube.py` and `tests/test_preview_image.py` testing round-trip I/O, rejection of corrupted/non-monotonic/out-of-bounds `.cube` files, versioned filenames, and `before_after.png` generation.
+- [x] Task 3.1: Implement `src/max_cam/color/cube.py` (`identity_lut`, `versioned_lut_filename`, `write_cube`, `read_cube`, `verify_cube_file`, `CubeValidationReport`) enforcing `LUT_3D_SIZE 33`, zero `NaN`/`Inf`, `[0, 1]` bounds, 3-axis monotonicity, and 8 RGB corner sanity via trilinear re-evaluation.
+- [x] Task 3.2: Implement `src/max_cam/color/preview_image.py` (`render_before_after`, `save_before_after_png`) with Pillow and export clean public API in `src/max_cam/color/__init__.py`.
+- [x] Task 3.3: Write `tests/test_cube.py` and `tests/test_preview_image.py` testing round-trip I/O, rejection of corrupted/non-monotonic/out-of-bounds `.cube` files, versioned filenames, and `before_after.png` generation.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
 
 ## Final Verification
 
-- [ ] All acceptance criteria in [spec.md](./spec.md) met.
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly.
-- [ ] `conductor/tracks.md` and track status updated, `track/color-engine` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
+- [x] All acceptance criteria in [spec.md](./spec.md) met.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly.
+- [x] `conductor/tracks.md` and track status updated, `track/color-engine` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
 
 ---
 
