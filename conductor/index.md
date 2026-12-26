@@ -27,7 +27,7 @@ Centro de navegación y contexto del proyecto **AutoCamCal-OBS**.
 - [x] [`lut-optimizer-sim_20261226` — Synthetic Providers, Vision Metrics, Parametric LUT Optimizer & simulate CLI](./tracks/lut-optimizer-sim_20261226/index.md)
 - [x] [`hardware-uvc-capture_20261226` — PyAV Capture Engine, Physical UVC Backends & Hardware CLI Commands](./tracks/hardware-uvc-capture_20261226/index.md)
 - [x] [`calibration-cli-obs_20261226` — Interactive calibrate Wizard, Isolated obs-websocket v5 Deployment & Docs](./tracks/calibration-cli-obs_20261226/index.md)
-- [ ] [`guided-gui_20261226` — Didactic Guided Calibration GUI (max-cam gui) with Live Framing, Initial-vs-Final Capture & --log](./tracks/guided-gui_20261226/index.md)
+- [~] [`guided-gui_20261226` — Didactic Guided Calibration GUI (max-cam gui) with Live Framing, Initial-vs-Final Capture & --log](./tracks/guided-gui_20261226/index.md)
 
 <!-- Auto-populated by /conductor-new-track -->
 

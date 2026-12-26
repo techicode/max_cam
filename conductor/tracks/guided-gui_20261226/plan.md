@@ -3,7 +3,7 @@
 **Track ID:** `guided-gui_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [ ] Not Started
+**Status:** [~] In Progress
 
 ## Overview
 
@@ -15,13 +15,13 @@ Build all GUI-independent logic so framing guides, initial/final capture saving,
 
 ### Tasks
 
-- [ ] Task 1.1: Implement `src/max_cam/logging_utils.py` (`configure_logging` with immediate-flush console + `logs/max_cam_<timestamp>.log` handlers and optional GUI log sink) and add `logs/` to `.gitignore`.
-- [ ] Task 1.2: Implement `src/max_cam/gui/overlays.py` (rule-of-thirds, eye-line, `detect_face_roi` centering feedback, white-sheet ROI traffic-light box, countdown overlay) and `src/max_cam/gui/session.py` (`CalibrationStep`, `GuiCalibrationSession` orchestrating baseline capture, Stage 1, Captures A–D, LUT optimization, final capture, `initial_vs_final.png`, and rollback safety).
-- [ ] Task 1.3: Write `tests/test_gui_session.py` verifying `--log` output, overlays, full session flow on `MockUVCController`/`MockFrameProvider`, initial/final captures, and rollback on cancellation/errors.
+- [x] Task 1.1: Implement `src/max_cam/logging_utils.py` (`configure_logging` with immediate-flush console + `logs/max_cam_<timestamp>.log` handlers and optional GUI log sink) and add `logs/` to `.gitignore`.
+- [x] Task 1.2: Implement `src/max_cam/gui/overlays.py` (rule-of-thirds, eye-line, `detect_face_roi` centering feedback, white-sheet ROI traffic-light box, countdown overlay) and `src/max_cam/gui/session.py` (`CalibrationStep`, `GuiCalibrationSession` orchestrating baseline capture, Stage 1, Captures A–D, LUT optimization, final capture, `initial_vs_final.png`, and rollback safety).
+- [x] Task 1.3: Write `tests/test_gui_session.py` verifying `--log` output, overlays, full session flow on `MockUVCController`/`MockFrameProvider`, initial/final captures, and rollback on cancellation/errors.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/guided-gui`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/guided-gui`.
 
 ## Phase 2: Didactic Tkinter App (`src/max_cam/gui/app.py`), `max-cam gui` CLI & Docs
 

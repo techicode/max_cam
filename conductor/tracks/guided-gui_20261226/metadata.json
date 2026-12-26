@@ -2,17 +2,23 @@
   "id": "guided-gui_20261226",
   "title": "Didactic Guided Calibration GUI (max-cam gui) with Live Framing, Initial-vs-Final Capture & --log",
   "type": "feature",
-  "status": "pending",
+  "status": "in_progress",
   "branch": "track/guided-gui",
   "created": "2026-12-26T19:29:00-03:00",
-  "updated": "2026-12-26T19:29:00-03:00",
+  "updated": "2026-12-26T19:36:00-03:00",
+  "current_phase": 2,
+  "current_task": "2.1",
   "phases": {
     "total": 2,
-    "completed": 0
+    "completed": 1
   },
   "tasks": {
     "total": 5,
-    "completed": 0
+    "completed": 3
   },
-  "commits": []
+  "commits": [
+    "5bacdaf: feat(logging): add live flushing console/file/GUI logging helper (guided-gui_20261226)",
+    "3e6f515: feat(gui): add didactic overlays and headless GuiCalibrationSession (guided-gui_20261226)",
+    "88c1265: test(gui): verify live logging, overlays, initial-vs-final captures, and rollback (guided-gui_20261226)"
+  ]
 }
