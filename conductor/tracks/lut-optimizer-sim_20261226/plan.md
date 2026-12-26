@@ -3,7 +3,7 @@
 **Track ID:** `lut-optimizer-sim_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [~] In Progress
+**Status:** [x] Complete
 
 ## Overview
 
@@ -55,18 +55,18 @@ Implement the reusable Stage 1 + Stage 2 pipeline and wire `max-cam simulate` en
 
 ### Tasks
 
-- [ ] Task 4.1: Implement `src/max_cam/calibration/pipeline.py` (`run_stage1_uvc_calibration` sequential Focus/WB/Exposure+Gain search and `run_stage2_lut_calibration` 4-capture LUT build, versioned `.cube` export + mandatory verification, `before_after.png`, and `ProfileConfig` persistence).
-- [ ] Task 4.2: Wire `max-cam simulate` in `src/max_cam/cli.py` and write `tests/test_simulate.py` verifying full pipeline execution and CLI metrics reporting.
+- [x] Task 4.1: Implement `src/max_cam/calibration/pipeline.py` (`run_stage1_uvc_calibration` sequential Focus/WB/Exposure+Gain search and `run_stage2_lut_calibration` 4-capture LUT build, versioned `.cube` export + mandatory verification, `before_after.png`, and `ProfileConfig` persistence).
+- [x] Task 4.2: Wire `max-cam simulate` in `src/max_cam/cli.py` and write `tests/test_simulate.py` verifying full pipeline execution and CLI metrics reporting.
 
 ### Verification
 
-- [ ] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam simulate` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
+- [x] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam simulate` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
 
 ## Final Verification
 
-- [ ] All acceptance criteria in [spec.md](./spec.md) met.
-- [ ] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam simulate` pass cleanly.
-- [ ] `conductor/tracks.md` and track status updated, `track/lut-optimizer-sim` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
+- [x] All acceptance criteria in [spec.md](./spec.md) met.
+- [x] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam simulate` pass cleanly.
+- [x] `conductor/tracks.md` and track status updated, `track/lut-optimizer-sim` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
 
 ---
 

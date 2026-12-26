@@ -2,19 +2,19 @@
   "id": "lut-optimizer-sim_20261226",
   "title": "Synthetic Providers, Vision Metrics, Parametric LUT Optimizer & simulate CLI",
   "type": "feature",
-  "status": "in_progress",
+  "status": "complete",
   "branch": "track/lut-optimizer-sim",
   "created": "2026-12-26T18:39:45-03:00",
-  "updated": "2026-12-26T18:48:30-03:00",
+  "updated": "2026-12-26T18:52:00-03:00",
   "current_phase": 4,
-  "current_task": "4.1",
+  "current_task": "4.2",
   "phases": {
     "total": 4,
-    "completed": 3
+    "completed": 4
   },
   "tasks": {
     "total": 9,
-    "completed": 7
+    "completed": 9
   },
   "commits": [
     "ebbb71f: feat(mock): add MockUVCController and physically reactive MockFrameProvider (lut-optimizer-sim_20261226)",
@@ -24,6 +24,10 @@
     "e0b9321: test(vision): verify anti-clipping, sharpness peak, noise, and YCbCr skin angle (lut-optimizer-sim_20261226)",
     "2ebf7b1: chore(conductor): complete phase 2 of lut-optimizer-sim_20261226",
     "356a1be: feat(color): add parametric Oklab/PCHIP LUT optimizer with shadow and highlight roll-offs (lut-optimizer-sim_20261226)",
-    "4d12f75: test(color): verify degraded-scene LUT convergence, disk verification, and presets (lut-optimizer-sim_20261226)"
+    "4d12f75: test(color): verify degraded-scene LUT convergence, disk verification, and presets (lut-optimizer-sim_20261226)",
+    "5da76e0: chore(conductor): complete phase 3 of lut-optimizer-sim_20261226",
+    "1beb5ea: feat(pipeline): add Stage 1 UVC and Stage 2 4-capture calibration pipeline (lut-optimizer-sim_20261226)",
+    "4a1634e: feat(cli): wire simulate command with Rich before/after report (lut-optimizer-sim_20261226)",
+    "3603d70: test(simulate): verify end-to-end simulation pipeline and CLI output (lut-optimizer-sim_20261226)"
   ]
 }

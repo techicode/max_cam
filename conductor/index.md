@@ -24,10 +24,10 @@ Centro de navegación y contexto del proyecto **AutoCamCal-OBS**.
 
 - [x] [`scaffold-core_20261226` — Core Project Scaffold, Schemas, Interfaces & Profile/Backup Manager](./tracks/scaffold-core_20261226/index.md)
 - [x] [`color-engine_20261226` — Color Space Math, Clean-Room OBS Parity Filters & .cube I/O](./tracks/color-engine_20261226/index.md)
-- [~] [`lut-optimizer-sim_20261226` — Synthetic Providers, Vision Metrics, Parametric LUT Optimizer & simulate CLI](./tracks/lut-optimizer-sim_20261226/index.md)
+- [x] [`lut-optimizer-sim_20261226` — Synthetic Providers, Vision Metrics, Parametric LUT Optimizer & simulate CLI](./tracks/lut-optimizer-sim_20261226/index.md)
 
 <!-- Auto-populated by /conductor-new-track -->
 
 ## Próximo Paso
 
-Ejecutar `/conductor-implement lut-optimizer-sim_20261226` para implementar el **Track 3 (`lut-optimizer-sim_20261226`)** en la rama `track/lut-optimizer-sim`.
+Ejecutar `/conductor-new-track` para crear la especificación y el plan de implementación del **Track 4 (`hardware-uvc-capture`)**.
