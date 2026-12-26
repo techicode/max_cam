@@ -2,16 +2,21 @@
   "id": "scaffold-core_20261226",
   "title": "Core Project Scaffold, Schemas, Interfaces & Profile/Backup Manager",
   "type": "feature",
-  "status": "pending",
+  "status": "in_progress",
   "branch": "track/scaffold-core",
   "created": "2026-12-26T18:23:30-03:00",
-  "updated": "2026-12-26T18:23:30-03:00",
+  "updated": "2026-12-26T18:26:00-03:00",
+  "current_phase": 2,
+  "current_task": "2.1",
   "phases": {
     "total": 3,
-    "completed": 0
+    "completed": 1
   },
   "tasks": {
     "total": 8,
-    "completed": 0
-  }
+    "completed": 2
+  },
+  "commits": [
+    "dca8222: chore(scaffold): initialize uv project, package layout, and smoke test (scaffold-core_20261226)"
+  ]
 }

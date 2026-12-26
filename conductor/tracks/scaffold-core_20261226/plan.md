@@ -3,7 +3,7 @@
 **Track ID:** `scaffold-core_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [ ] Not Started
+**Status:** [~] In Progress
 
 ## Overview
 
@@ -15,12 +15,12 @@ Establish `pyproject.toml`, module hierarchy under `src/max_cam/`, `tests/`, and
 
 ### Tasks
 
-- [ ] Task 1.1: Create `pyproject.toml` (Python `>=3.11`, core dependencies `av`, `numpy`, `scipy`, `opencv-python`, `Pillow`, `pydantic`, `typer`, `rich`; Windows `comtypes` marker; optional `obs` extra `obsws-python`; dev group `pytest`, `ruff`; `[project.scripts] max-cam = "max_cam.cli:app"`) with `pytest` and `ruff` configuration.
-- [ ] Task 1.2: Create modular package skeleton under `src/max_cam/` (`__init__.py`, `uvc/`, `capture/`, `vision/`, `color/`, `calibration/`, `obs/`) and `tests/`, then run `uv sync` to create `.venv` and `uv.lock`.
+- [x] Task 1.1: Create `pyproject.toml` (Python `>=3.11`, core dependencies `av`, `numpy`, `scipy`, `opencv-python`, `Pillow`, `pydantic`, `typer`, `rich`; Windows `comtypes` marker; optional `obs` extra `obsws-python`; dev group `pytest`, `ruff`; `[project.scripts] max-cam = "max_cam.cli:app"`) with `pytest` and `ruff` configuration.
+- [x] Task 1.2: Create modular package skeleton under `src/max_cam/` (`__init__.py`, `uvc/`, `capture/`, `vision/`, `color/`, `calibration/`, `obs/`) and `tests/`, then run `uv sync` to create `.venv` and `uv.lock`.
 
 ### Verification
 
-- [ ] `uv run python -c "import max_cam"` succeeds and `uv run pytest` runs baseline smoke check without errors; atomic commit `chore(scaffold): ...` on `track/scaffold-core`.
+- [x] `uv run python -c "import max_cam"` succeeds and `uv run pytest` runs baseline smoke check without errors; atomic commit `chore(scaffold): ...` on `track/scaffold-core`.
 
 ## Phase 2: Core Schemas & Hardware/Capture Interfaces
 
