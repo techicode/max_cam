@@ -1,0 +1,17 @@
+{
+  "id": "scaffold-core_20261226",
+  "title": "Core Project Scaffold, Schemas, Interfaces & Profile/Backup Manager",
+  "type": "feature",
+  "status": "pending",
+  "branch": "track/scaffold-core",
+  "created": "2026-12-26T18:23:30-03:00",
+  "updated": "2026-12-26T18:23:30-03:00",
+  "phases": {
+    "total": 3,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 8,
+    "completed": 0
+  }
+}
