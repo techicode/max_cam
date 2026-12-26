@@ -28,13 +28,13 @@ Define typed exceptions, Pydantic v2 domain models, and hardware-agnostic abstra
 
 ### Tasks
 
-- [ ] Task 2.1: Implement typed exception hierarchy in `src/max_cam/exceptions.py` (`MaxCamError`, `CameraBusyError`, `DeviceNotFoundError`, `UVCControlError`, `ProfileError`, `CalibrationError`) and Pydantic v2 models in `src/max_cam/models.py` (`ColorRange`, `UVCControlName`, `UVCControlSpec`, `UVCControlState`, `UVCSettings`, `DecodeSettings`, `OBSFilterSettings`, `UVCSnapshot`, `ProfileConfig`).
-- [ ] Task 2.2: Implement `UVCController` ABC in `src/max_cam/uvc/base.py` (device discovery, dynamic control specs, get/set with `settle_ms`, neutral digital reset contract, snapshot/restore, context manager) and `FrameProvider` ABC in `src/max_cam/capture/base.py` (context manager, `read_frame`, `flush_buffer`, `DecodeSettings` enforcement).
-- [ ] Task 2.3: Write `tests/test_models.py` and `tests/test_interfaces.py` verifying schema validation, bounds/step alignment, `Rec. 709` & `Partial`/`Full` invariants, JSON round-trip, and interface contracts.
+- [x] Task 2.1: Implement typed exception hierarchy in `src/max_cam/exceptions.py` (`MaxCamError`, `CameraBusyError`, `DeviceNotFoundError`, `UVCControlError`, `ProfileError`, `CalibrationError`) and Pydantic v2 models in `src/max_cam/models.py` (`ColorRange`, `UVCControlName`, `UVCControlSpec`, `UVCControlState`, `UVCSettings`, `DecodeSettings`, `OBSFilterSettings`, `UVCSnapshot`, `ProfileConfig`).
+- [x] Task 2.2: Implement `UVCController` ABC in `src/max_cam/uvc/base.py` (device discovery, dynamic control specs, get/set with `settle_ms`, neutral digital reset contract, snapshot/restore, context manager) and `FrameProvider` ABC in `src/max_cam/capture/base.py` (context manager, `read_frame`, `flush_buffer`, `DecodeSettings` enforcement).
+- [x] Task 2.3: Write `tests/test_models.py` and `tests/test_interfaces.py` verifying schema validation, bounds/step alignment, `Rec. 709` & `Partial`/`Full` invariants, JSON round-trip, and interface contracts.
 
 ### Verification
 
-- [ ] `uv run pytest` passes 100% of schema and interface tests; atomic commit(s) `feat(core): ...` / `test(core): ...`.
+- [x] `uv run pytest` passes 100% of schema and interface tests; atomic commit(s) `feat(core): ...` / `test(core): ...`.
 
 ## Phase 3: Atomic Profile Store, UVC Backup/Rollback & Base CLI
 
