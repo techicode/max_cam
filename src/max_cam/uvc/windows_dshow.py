@@ -382,7 +382,12 @@ def _bind_dshow_device(target: str | UVCDeviceInfo | None) -> DirectShowDeviceBi
         if matched_moniker is None or matched_info is None:
             raise DeviceNotFoundError(f"DirectShow camera not found: {target!r}")
 
-        base_unk = matched_moniker.BindToObject(None, None, byref(i_base_filter._iid_))
+        try:
+            base_unk = matched_moniker.BindToObject(None, None, byref(i_base_filter._iid_))
+        except Exception as exc:
+            raise UVCControlError(
+                f"Failed binding DirectShow filter for {matched_info.name!r}: {exc}"
+            ) from exc
         cam_ctrl: DirectShowPropertyInterface | None = None
         proc_amp: DirectShowPropertyInterface | None = None
         try:
