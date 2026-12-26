@@ -2,7 +2,7 @@
 
 | Status | Track ID | Title | Created | Updated |
 | ------ | -------- | ----- | ------- | ------- |
-| [~] | `scaffold-core_20261226` | Core Project Scaffold, Schemas, Interfaces & Profile/Backup Manager | 2026-12-26 | 2026-12-26 |
+| [x] | `scaffold-core_20261226` | Core Project Scaffold, Schemas, Interfaces & Profile/Backup Manager | 2026-12-26 | 2026-12-26 |
 
 <!-- Tracks registered by /conductor-new-track -->
 

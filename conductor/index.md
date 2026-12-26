@@ -22,10 +22,10 @@ Centro de navegación y contexto del proyecto **AutoCamCal-OBS**.
 
 ## Tracks Activos
 
-- [~] [`scaffold-core_20261226` — Core Project Scaffold, Schemas, Interfaces & Profile/Backup Manager](./tracks/scaffold-core_20261226/index.md)
+- [x] [`scaffold-core_20261226` — Core Project Scaffold, Schemas, Interfaces & Profile/Backup Manager](./tracks/scaffold-core_20261226/index.md)
 
 <!-- Auto-populated by /conductor-new-track -->
 
 ## Próximo Paso
 
-Ejecutar `/conductor-implement scaffold-core_20261226` para implementar el **Track 1 (`scaffold-core_20261226`)** en la rama `track/scaffold-core`.
+Ejecutar `/conductor-new-track` para crear la especificación y el plan de implementación del **Track 2 (`color-engine`)**.

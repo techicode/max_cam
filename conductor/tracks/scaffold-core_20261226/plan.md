@@ -3,7 +3,7 @@
 **Track ID:** `scaffold-core_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [~] In Progress
+**Status:** [x] Complete
 
 ## Overview
 
@@ -42,19 +42,19 @@ Implement atomic JSON persistence for scenario profiles and UVC snapshots, rollb
 
 ### Tasks
 
-- [ ] Task 3.1: Implement `ProfileStore`, `UVCBackupManager`, and `uvc_rollback_guard` in `src/max_cam/calibration/store.py` (atomic temp-file + `os.replace`, scenario profile save/load, latest snapshot lookup, automatic UVC restore on exceptions and `KeyboardInterrupt`).
-- [ ] Task 3.2: Implement base Typer CLI in `src/max_cam/cli.py` (`--version` flag and command registrations/stubs for `calibrate`, `preview`, `apply-uvc`, `deploy-obs`, `restore-backup`, `list-devices`, `simulate`).
-- [ ] Task 3.3: Write `tests/test_store.py` and `tests/test_cli.py` validating atomic writes, profile persistence, latest backup selection, rollback on simulated errors/`KeyboardInterrupt`, and `CliRunner` invocation of `--help` and commands.
+- [x] Task 3.1: Implement `ProfileStore`, `UVCBackupManager`, and `uvc_rollback_guard` in `src/max_cam/calibration/store.py` (atomic temp-file + `os.replace`, scenario profile save/load, latest snapshot lookup, automatic UVC restore on exceptions and `KeyboardInterrupt`).
+- [x] Task 3.2: Implement base Typer CLI in `src/max_cam/cli.py` (`--version` flag and command registrations/stubs for `calibrate`, `preview`, `apply-uvc`, `deploy-obs`, `restore-backup`, `list-devices`, `simulate`).
+- [x] Task 3.3: Write `tests/test_store.py` and `tests/test_cli.py` validating atomic writes, profile persistence, latest backup selection, rollback on simulated errors/`KeyboardInterrupt`, and `CliRunner` invocation of `--help` and commands.
 
 ### Verification
 
-- [ ] `uv run pytest` passes 100% and `uv run max-cam --help` executes cleanly; atomic commit(s) `feat(store): ...` / `feat(cli): ...`.
+- [x] `uv run pytest` passes 100% and `uv run max-cam --help` executes cleanly; atomic commit(s) `feat(store): ...` / `feat(cli): ...`.
 
 ## Final Verification
 
-- [ ] All acceptance criteria in [spec.md](./spec.md) met.
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly.
-- [ ] `conductor/tracks.md` and track status updated, `track/scaffold-core` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
+- [x] All acceptance criteria in [spec.md](./spec.md) met.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly.
+- [x] `conductor/tracks.md` and track status updated, `track/scaffold-core` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
 
 ---
 
