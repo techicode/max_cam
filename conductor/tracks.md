@@ -3,7 +3,7 @@
 | Status | Track ID | Title | Created | Updated |
 | ------ | -------- | ----- | ------- | ------- |
 | [x] | `scaffold-core_20261226` | Core Project Scaffold, Schemas, Interfaces & Profile/Backup Manager | 2026-12-26 | 2026-12-26 |
-| [~] | `color-engine_20261226` | Color Space Math, Clean-Room OBS Parity Filters & .cube I/O | 2026-12-26 | 2026-12-26 |
+| [x] | `color-engine_20261226` | Color Space Math, Clean-Room OBS Parity Filters & .cube I/O | 2026-12-26 | 2026-12-26 |
 
 <!-- Tracks registered by /conductor-new-track -->
 

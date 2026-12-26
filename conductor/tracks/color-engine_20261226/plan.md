@@ -3,7 +3,7 @@
 **Track ID:** `color-engine_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [~] In Progress
+**Status:** [x] Complete
 
 ## Overview
 
@@ -41,19 +41,19 @@ Implement Adobe `.cube` 1.0 (`33x33x33`) serialization, strict post-write disk v
 
 ### Tasks
 
-- [ ] Task 3.1: Implement `src/max_cam/color/cube.py` (`identity_lut`, `versioned_lut_filename`, `write_cube`, `read_cube`, `verify_cube_file`, `CubeValidationReport`) enforcing `LUT_3D_SIZE 33`, zero `NaN`/`Inf`, `[0, 1]` bounds, 3-axis monotonicity, and 8 RGB corner sanity via trilinear re-evaluation.
-- [ ] Task 3.2: Implement `src/max_cam/color/preview_image.py` (`render_before_after`, `save_before_after_png`) with Pillow and export clean public API in `src/max_cam/color/__init__.py`.
-- [ ] Task 3.3: Write `tests/test_cube.py` and `tests/test_preview_image.py` testing round-trip I/O, rejection of corrupted/non-monotonic/out-of-bounds `.cube` files, versioned filenames, and `before_after.png` generation.
+- [x] Task 3.1: Implement `src/max_cam/color/cube.py` (`identity_lut`, `versioned_lut_filename`, `write_cube`, `read_cube`, `verify_cube_file`, `CubeValidationReport`) enforcing `LUT_3D_SIZE 33`, zero `NaN`/`Inf`, `[0, 1]` bounds, 3-axis monotonicity, and 8 RGB corner sanity via trilinear re-evaluation.
+- [x] Task 3.2: Implement `src/max_cam/color/preview_image.py` (`render_before_after`, `save_before_after_png`) with Pillow and export clean public API in `src/max_cam/color/__init__.py`.
+- [x] Task 3.3: Write `tests/test_cube.py` and `tests/test_preview_image.py` testing round-trip I/O, rejection of corrupted/non-monotonic/out-of-bounds `.cube` files, versioned filenames, and `before_after.png` generation.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
 
 ## Final Verification
 
-- [ ] All acceptance criteria in [spec.md](./spec.md) met.
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly.
-- [ ] `conductor/tracks.md` and track status updated, `track/color-engine` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
+- [x] All acceptance criteria in [spec.md](./spec.md) met.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly.
+- [x] `conductor/tracks.md` and track status updated, `track/color-engine` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
 
 ---
 
