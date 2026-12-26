@@ -304,15 +304,46 @@ class GuiCalibrationSession:
             raise CalibrationError("GUI session is not started")
         return self.controller, self.frames
 
-    def read_live_sample(self, *, countdown_text: str | None = None) -> LiveFrameSample:
+    def read_live_sample(
+        self,
+        *,
+        countdown_text: str | None = None,
+        max_display_width: int | None = 780,
+    ) -> LiveFrameSample:
         """Read one frame, apply live LUT preview if toggled, and render didactic overlays."""
         _, frames = self._require_open()
         raw_rgb = frames.read_frame().rgb
+        return self.render_live_sample(
+            raw_rgb,
+            countdown_text=countdown_text,
+            max_display_width=max_display_width,
+        )
 
-        processed = raw_rgb
+    def render_live_sample(
+        self,
+        raw_rgb: np.ndarray,
+        *,
+        countdown_text: str | None = None,
+        max_display_width: int | None = 780,
+    ) -> LiveFrameSample:
+        """Annotate an already-captured RGB frame for low-latency GUI display."""
+        # Downscale first when rendering preview so LUT+Sharpen & overlays run at display res.
+        preview_src = raw_rgb
+        if max_display_width is not None and raw_rgb.shape[1] > max_display_width:
+            import cv2
+
+            scale = float(max_display_width) / float(raw_rgb.shape[1])
+            new_h = max(24, int(round(raw_rgb.shape[0] * scale)))
+            preview_src = cv2.resize(
+                raw_rgb,
+                (max_display_width, new_h),
+                interpolation=cv2.INTER_LINEAR,
+            )
+
+        processed = preview_src
         if self.live_lut_preview and self.artifacts is not None:
             processed = apply_obs_pipeline(
-                raw_rgb,
+                preview_src,
                 self.artifacts.stage2.optimization.lut,
                 self.artifacts.stage2.profile.obs_filter_settings,
                 return_uint8=True,
@@ -323,13 +354,13 @@ class GuiCalibrationSession:
 
         if self.step in (CalibrationStep.STAGE1_WHITE_BALANCE, CalibrationStep.CAPTURE_A):
             mode = OverlayMode.WHITE_SHEET
-            sheet = evaluate_white_sheet_roi(raw_rgb)
+            sheet = evaluate_white_sheet_roi(preview_src)
         elif self.step is CalibrationStep.COMPLETE:
             mode = OverlayMode.PREVIEW
             framing = analyze_framing(processed)
         else:
             mode = OverlayMode.COUNTDOWN if countdown_text else OverlayMode.FRAMING
-            framing = analyze_framing(raw_rgb)
+            framing = analyze_framing(preview_src)
 
         banner = STEP_DESCRIPTIONS[self.step][0]
         if self.step is CalibrationStep.COMPLETE and self.live_lut_preview:
@@ -342,6 +373,7 @@ class GuiCalibrationSession:
             white_sheet=sheet,
             countdown_text=countdown_text,
             status_banner=banner if self.step is not CalibrationStep.FRAMING_BASELINE else None,
+            max_width=max_display_width,
         )
         return LiveFrameSample(
             raw_rgb=raw_rgb,

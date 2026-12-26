@@ -141,7 +141,7 @@ def _build_av_open_args(
         source = dev_str if dev_str.startswith("video=") else f"video={dev_str}"
         if decode.pixel_format is PixelFormat.MJPEG:
             options["vcodec"] = "mjpeg"
-        options["rtbufsize"] = "64M"
+        options["rtbufsize"] = "4M"
         return source, options
 
     # Linux v4l2

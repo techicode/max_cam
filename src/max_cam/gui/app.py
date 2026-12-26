@@ -78,9 +78,15 @@ class MaxCamGuiApp:
         self._log_file = log_file
 
         self._ui_queue: queue.Queue[tuple[str, Any]] = queue.Queue()
+        self._frame_lock = threading.Lock()
+        self._new_frame_event = threading.Event()
+        self._latest_sample: LiveFrameSample | None = None
         self._step_lock = threading.Lock()
         self._stop_event = threading.Event()
         self._camera_thread: threading.Thread | None = None
+        self._overlay_thread: threading.Thread | None = None
+        self._latest_raw_rgb: Any = None
+        self._latest_raw_seq: int = 0
         self._busy = False
         self._countdown_text: str | None = None
 
@@ -466,16 +472,24 @@ class MaxCamGuiApp:
         self._refresh_stepper_ui()
 
         self._stop_event.clear()
-        self._camera_thread = threading.Thread(target=self._camera_loop, daemon=True)
+        self._latest_raw_rgb = None
+        self._latest_raw_seq = 0
+        self._camera_thread = threading.Thread(target=self._camera_grab_loop, daemon=True)
+        self._overlay_thread = threading.Thread(target=self._overlay_worker_loop, daemon=True)
         self._camera_thread.start()
+        self._overlay_thread.start()
 
     def _stop_camera_thread(self) -> None:
         self._stop_event.set()
-        if self._camera_thread is not None and self._camera_thread.is_alive():
-            self._camera_thread.join(timeout=1.5)
+        self._new_frame_event.set()
+        for t in (self._camera_thread, self._overlay_thread):
+            if t is not None and t.is_alive():
+                t.join(timeout=1.5)
         self._camera_thread = None
+        self._overlay_thread = None
 
-    def _camera_loop(self) -> None:
+    def _camera_grab_loop(self) -> None:
+        """Drain camera frames continuously into a 1-slot buffer to prevent DirectShow lag."""
         while not self._stop_event.is_set():
             sess = self.session
             if sess is None:
@@ -486,15 +500,47 @@ class MaxCamGuiApp:
             try:
                 if sess.frames is None:
                     break
-                sample = sess.read_live_sample(countdown_text=self._countdown_text)
-                self._ui_queue.put(("frame", sample))
+                captured = sess.frames.read_frame()
+                with self._frame_lock:
+                    self._latest_raw_rgb = captured.rgb
+                    self._latest_raw_seq += 1
+                self._new_frame_event.set()
+                # MockFrameProvider has no hardware frame pacing; pace gently in demo mode.
+                if sess.config.demo_mode:
+                    time.sleep(0.03)
             except Exception as exc:
                 logger.warning("Live frame read failed: %s", exc)
                 self._ui_queue.put(("status", f"Error de lectura de frame: {exc}"))
-                time.sleep(0.25)
+                time.sleep(0.20)
             finally:
                 self._step_lock.release()
-            time.sleep(0.045)
+
+    def _overlay_worker_loop(self) -> None:
+        """Render overlays only for the freshest available frame (drops intermediate frames)."""
+        last_seq = -1
+        while not self._stop_event.is_set():
+            sess = self.session
+            if sess is None:
+                break
+            with self._frame_lock:
+                raw_rgb = self._latest_raw_rgb
+                seq = self._latest_raw_seq
+            if raw_rgb is None or seq == last_seq:
+                self._new_frame_event.wait(timeout=0.05)
+                self._new_frame_event.clear()
+                continue
+            last_seq = seq
+            try:
+                sample = sess.render_live_sample(
+                    raw_rgb,
+                    countdown_text=self._countdown_text,
+                    max_display_width=780,
+                )
+                with self._frame_lock:
+                    self._latest_sample = sample
+            except Exception as exc:
+                logger.warning("Overlay render failed: %s", exc)
+                time.sleep(0.05)
 
     def _on_toggle_live_lut(self) -> None:
         if self.session is not None:
@@ -617,12 +663,18 @@ class MaxCamGuiApp:
     def _poll_ui_queue(self) -> None:
         if self._stop_event.is_set() and self.session is None:
             return
+        latest_sample: LiveFrameSample | None = None
+        with self._frame_lock:
+            if self._latest_sample is not None:
+                latest_sample = self._latest_sample
+                self._latest_sample = None
+        if latest_sample is not None:
+            self._render_live_sample(latest_sample)
+
         with suppress(queue.Empty):
             while True:
                 kind, payload = self._ui_queue.get_nowait()
-                if kind == "frame":
-                    self._render_live_sample(payload)
-                elif kind == "status":
+                if kind == "status":
                     self.var_status.set(str(payload))
                 elif kind == "error":
                     self.var_status.set(f"Error: {payload}")
@@ -638,11 +690,10 @@ class MaxCamGuiApp:
                         self.btn_action.configure(state="normal")
                         self._refresh_stepper_ui()
         with suppress(tk.TclError):
-            self.root.after(40, self._poll_ui_queue)
+            self.root.after(15, self._poll_ui_queue)
 
     def _render_live_sample(self, sample: LiveFrameSample) -> None:
         img = Image.fromarray(sample.display_rgb, mode="RGB")
-        img.thumbnail((780, 500), Image.Resampling.BILINEAR)
         self._photo_live = ImageTk.PhotoImage(img)
         self.lbl_live_video.configure(image=self._photo_live, text="")
 

@@ -63,7 +63,15 @@ class WhiteSheetReport:
 def _detect_skin_chroma_roi(img: np.ndarray) -> FaceROI | None:
     """Locate largest skin-toned portrait region via Rec.709 YCbCr chroma clustering."""
     h, w, _ = img.shape
-    ycc = srgb_to_ycbcr_bt709(img)
+    scale = 1.0
+    work = img
+    if w > 320:
+        scale = 320.0 / float(w)
+        new_h = max(24, int(round(h * scale)))
+        work = cv2.resize(img, (320, new_h), interpolation=cv2.INTER_AREA)
+
+    wh, ww, _ = work.shape
+    ycc = srgb_to_ycbcr_bt709(work)
     luma, cb, cr = ycc[..., 0], ycc[..., 1], ycc[..., 2]
     mask = (
         (luma > 0.16)
@@ -74,7 +82,7 @@ def _detect_skin_chroma_roi(img: np.ndarray) -> FaceROI | None:
         & (cr < 0.28)
     ).astype(np.uint8) * 255
 
-    kernel = np.ones((5, 5), dtype=np.uint8)
+    kernel = np.ones((3, 3), dtype=np.uint8)
     cleaned = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
     cleaned = cv2.morphologyEx(cleaned, cv2.MORPH_CLOSE, kernel)
 
@@ -83,13 +91,18 @@ def _detect_skin_chroma_roi(img: np.ndarray) -> FaceROI | None:
         return None
 
     largest = max(contours, key=cv2.contourArea)
-    if cv2.contourArea(largest) < 0.015 * float(h * w):
+    if cv2.contourArea(largest) < 0.015 * float(wh * ww):
         return None
 
     fx, fy, fw, fh = cv2.boundingRect(largest)
-    if fw < 16 or fh < 16:
+    inv = 1.0 / scale
+    full_x = max(0, int(round(fx * inv)))
+    full_y = max(0, int(round(fy * inv)))
+    full_w = min(w - full_x, int(round(fw * inv)))
+    full_h = min(h - full_y, int(round(fh * inv)))
+    if full_w < 16 or full_h < 16:
         return None
-    return FaceROI(x=int(fx), y=int(fy), w=int(fw), h=int(fh), detected=True)
+    return FaceROI(x=full_x, y=full_y, w=full_w, h=full_h, detected=True)
 
 
 def detect_face_roi(rgb: np.ndarray) -> FaceROI:
@@ -99,17 +112,33 @@ def detect_face_roi(rgb: np.ndarray) -> FaceROI:
 
     cascade = _get_face_cascade()
     if cascade is not None:
-        u8 = np.clip(np.rint(img * 255.0), 0, 255).astype(np.uint8)
+        scale = min(1.0, 320.0 / float(w))
+        if scale < 1.0:
+            small = cv2.resize(
+                img,
+                (320, max(24, int(round(h * scale)))),
+                interpolation=cv2.INTER_AREA,
+            )
+        else:
+            small = img
+        u8 = np.clip(np.rint(small * 255.0), 0, 255).astype(np.uint8)
         gray = cv2.cvtColor(u8, cv2.COLOR_RGB2GRAY)
         faces = cascade.detectMultiScale(
             gray,
             scaleFactor=1.1,
             minNeighbors=4,
-            minSize=(max(24, w // 10), max(24, h // 10)),
+            minSize=(24, 24),
         )
         if len(faces) > 0:
             fx, fy, fw, fh = max(faces, key=lambda b: int(b[2]) * int(b[3]))
-            return FaceROI(x=int(fx), y=int(fy), w=int(fw), h=int(fh), detected=True)
+            inv = 1.0 / scale
+            return FaceROI(
+                x=int(round(fx * inv)),
+                y=int(round(fy * inv)),
+                w=min(w, int(round(fw * inv))),
+                h=min(h, int(round(fh * inv))),
+                detected=True,
+            )
 
     skin_roi = _detect_skin_chroma_roi(img)
     if skin_roi is not None:
