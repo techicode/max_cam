@@ -10,8 +10,12 @@ from rich.console import Console
 from rich.table import Table
 
 from max_cam import __version__
-from max_cam.calibration import run_simulation
+from max_cam.calibration import ProfileStore, UVCBackupManager, run_simulation
+from max_cam.capture import PyAVFrameProvider, run_live_preview
+from max_cam.color import identity_lut, read_cube
+from max_cam.exceptions import MaxCamError
 from max_cam.models import ColorRange, ColorStyle
+from max_cam.uvc import create_uvc_controller, discover_uvc_devices
 
 app = typer.Typer(
     name="max-cam",
@@ -73,10 +77,47 @@ def calibrate(
 @app.command()
 def preview(
     profile: Annotated[str, typer.Argument(help="Saved profile name to preview live.")],
+    profiles_dir: Annotated[
+        Path,
+        typer.Option("--profiles-dir", help="Directory containing saved JSON profiles."),
+    ] = Path("profiles"),
+    device: Annotated[
+        str | None,
+        typer.Option("--device", "-d", help="Optional camera name/ID override."),
+    ] = None,
+    max_frames: Annotated[
+        int | None,
+        typer.Option("--max-frames", help="Optional frame cap before exiting preview."),
+    ] = None,
+    apply_uvc_first: Annotated[
+        bool,
+        typer.Option("--apply-uvc/--no-apply-uvc", help="Apply saved UVC settings before preview."),
+    ] = True,
 ) -> None:
     """Open live side-by-side preview comparing raw signal vs. LUT + Sharpen."""
-    _ = profile
-    _not_implemented_yet("preview", "Track 4 (hardware-uvc-capture)")
+    try:
+        cfg = ProfileStore(profiles_dir).load(profile)
+        lut = read_cube(cfg.lut_path) if cfg.lut_path else identity_lut()
+        target_device = device or cfg.device_name
+
+        if apply_uvc_first and cfg.uvc_settings.controls:
+            with create_uvc_controller(
+                target_device,
+                default_settle_ms=cfg.uvc_settings.settle_ms,
+            ) as ctrl:
+                ctrl.apply_settings(cfg.uvc_settings)
+
+        with PyAVFrameProvider(target_device, cfg.decode_settings) as frames:
+            count = run_live_preview(
+                frames,
+                lut,
+                cfg.obs_filter_settings,
+                max_frames=max_frames,
+            )
+        console.print(f"[green]Preview closed after {count} frame(s).[/green]")
+    except MaxCamError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
 
 
 @app.command("apply-uvc")
@@ -85,10 +126,37 @@ def apply_uvc(
         str,
         typer.Argument(help="Saved profile name whose UVC settings to apply."),
     ],
+    profiles_dir: Annotated[
+        Path,
+        typer.Option("--profiles-dir", help="Directory containing saved JSON profiles."),
+    ] = Path("profiles"),
+    backups_dir: Annotated[
+        Path,
+        typer.Option("--backups-dir", help="Directory for pre-apply UVC backup snapshots."),
+    ] = Path("backups"),
+    device: Annotated[
+        str | None,
+        typer.Option("--device", "-d", help="Optional camera name/ID override."),
+    ] = None,
 ) -> None:
     """Re-apply saved hardware UVC settings from a profile."""
-    _ = profile
-    _not_implemented_yet("apply-uvc", "Track 4 (hardware-uvc-capture)")
+    try:
+        cfg = ProfileStore(profiles_dir).load(profile)
+        target_device = device or cfg.device_name
+        backup_mgr = UVCBackupManager(backups_dir)
+
+        with create_uvc_controller(
+            target_device,
+            default_settle_ms=cfg.uvc_settings.settle_ms,
+        ) as ctrl:
+            backup_mgr.save_snapshot(ctrl.snapshot())
+            ctrl.apply_settings(cfg.uvc_settings)
+        console.print(
+            f"[green]Applied UVC settings from profile '{cfg.name}' to '{target_device}'.[/green]"
+        )
+    except MaxCamError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
 
 
 @app.command("deploy-obs")
@@ -112,16 +180,71 @@ def restore_backup(
         str | None,
         typer.Option("--device", "-d", help="Optional camera ID filter."),
     ] = None,
+    backups_dir: Annotated[
+        Path,
+        typer.Option("--backups-dir", help="Directory containing saved UVC snapshots."),
+    ] = Path("backups"),
 ) -> None:
     """Restore the most recent saved UVC hardware snapshot."""
-    _ = device
-    _not_implemented_yet("restore-backup", "Track 4 (hardware-uvc-capture)")
+    try:
+        snap = UVCBackupManager(backups_dir).load_latest(device_id=device)
+        with create_uvc_controller(snap.device_name, default_settle_ms=100) as ctrl:
+            ctrl.restore_snapshot(snap)
+        console.print(
+            f"[green]Restored UVC snapshot ({snap.captured_at.isoformat()}) "
+            f"to '{snap.device_name}'.[/green]"
+        )
+    except MaxCamError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
 
 
 @app.command("list-devices")
 def list_devices() -> None:
     """List available video devices and their dynamically discovered UVC control ranges."""
-    _not_implemented_yet("list-devices", "Track 4 (hardware-uvc-capture)")
+    devices = discover_uvc_devices()
+    if not devices:
+        console.print("[yellow]No video capture devices detected.[/yellow]")
+        raise typer.Exit(code=1)
+
+    for dev in devices:
+        table = Table(title=f"{dev.name} ({dev.backend})")
+        table.add_column("Control", style="cyan")
+        table.add_column("Min", justify="right")
+        table.add_column("Max", justify="right")
+        table.add_column("Step", justify="right")
+        table.add_column("Default", justify="right")
+        table.add_column("Current", justify="right", style="green")
+        table.add_column("Auto", justify="center")
+
+        try:
+            with create_uvc_controller(dev, default_settle_ms=0) as ctrl:
+                specs = ctrl.get_specs()
+                if not specs:
+                    console.print(
+                        f"[dim]{dev.name} ({dev.backend}): no UVC controls exposed.[/dim]"
+                    )
+                    continue
+                for name, spec in specs.items():
+                    state = ctrl.get_control(name)
+                    if state.is_auto:
+                        auto_txt = "auto"
+                    elif spec.supports_auto:
+                        auto_txt = "manual"
+                    else:
+                        auto_txt = "-"
+                    table.add_row(
+                        name.value,
+                        str(spec.min_value),
+                        str(spec.max_value),
+                        str(spec.step),
+                        str(spec.default),
+                        str(state.value),
+                        auto_txt,
+                    )
+            console.print(table)
+        except MaxCamError as exc:
+            console.print(f"[yellow]{dev.name} ({dev.backend}): {exc}[/yellow]")
 
 
 @app.command()
