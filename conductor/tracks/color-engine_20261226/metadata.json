@@ -1,0 +1,18 @@
+{
+  "id": "color-engine_20261226",
+  "title": "Color Space Math, Clean-Room OBS Parity Filters & .cube I/O",
+  "type": "feature",
+  "status": "pending",
+  "branch": "track/color-engine",
+  "created": "2026-12-26T18:31:30-03:00",
+  "updated": "2026-12-26T18:31:30-03:00",
+  "phases": {
+    "total": 3,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 7,
+    "completed": 0
+  },
+  "commits": []
+}
