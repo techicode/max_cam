@@ -19,13 +19,6 @@ from max_cam.color.spaces import (
     srgb_to_ycbcr_bt709,
 )
 from max_cam.models import ColorStyle
-from max_cam.vision.metrics import (
-    detect_face_roi,
-    evaluate_skin_tone_ycbcr,
-    evaluate_white_sheet_roi,
-    extract_skin_pixels,
-    skin_clipping_and_luma,
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -211,6 +204,14 @@ def optimize_lut_from_captures(
     size: int = CUBE_DEFAULT_SIZE,
 ) -> LUTOptimizationResult:
     """Optimize a regularized 33x33x33 3D LUT in Oklab + YCbCr from 4 guided captures."""
+    from max_cam.vision.metrics import (
+        detect_face_roi,
+        evaluate_skin_tone_ycbcr,
+        evaluate_white_sheet_roi,
+        extract_skin_pixels,
+        skin_clipping_and_luma,
+    )
+
     wb_gains = _compute_linear_wb_gains(captures.white_sheet)
     warmth_preset, sat_preset, filmic_knee, sharpen_rec = _style_offsets(style)
 

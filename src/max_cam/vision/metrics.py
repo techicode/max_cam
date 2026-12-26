@@ -61,7 +61,7 @@ class WhiteSheetReport:
 
 
 def _detect_skin_chroma_roi(img: np.ndarray) -> FaceROI | None:
-    """Locate largest skin-toned portrait region via Rec.709 YCbCr chroma clustering."""
+    """Locate largest skin-toned head/face region, excluding saturated clothing."""
     h, w, _ = img.shape
     scale = 1.0
     work = img
@@ -73,13 +73,17 @@ def _detect_skin_chroma_roi(img: np.ndarray) -> FaceROI | None:
     wh, ww, _ = work.shape
     ycc = srgb_to_ycbcr_bt709(work)
     luma, cb, cr = ycc[..., 0], ycc[..., 1], ycc[..., 2]
+    angle_deg = np.degrees(np.arctan2(cr, cb)) % 360.0
+    # Restrict to human skin chroma quadrant (~105..150 deg) and avoid saturated red/orange shirts.
     mask = (
         (luma > 0.16)
-        & (luma < 0.98)
-        & (cb > -0.22)
-        & (cb < 0.04)
+        & (luma < 0.96)
+        & (cb > -0.19)
+        & (cb < -0.005)
         & (cr > 0.015)
-        & (cr < 0.28)
+        & (cr < 0.165)
+        & (angle_deg >= 105.0)
+        & (angle_deg <= 150.0)
     ).astype(np.uint8) * 255
 
     kernel = np.ones((3, 3), dtype=np.uint8)
@@ -90,11 +94,21 @@ def _detect_skin_chroma_roi(img: np.ndarray) -> FaceROI | None:
     if not contours:
         return None
 
-    largest = max(contours, key=cv2.contourArea)
-    if cv2.contourArea(largest) < 0.015 * float(wh * ww):
+    # Score contours preferring upper/middle portrait region and reasonable head size
+    best_contour = max(
+        contours,
+        key=lambda c: cv2.contourArea(c)
+        * (1.25 if cv2.boundingRect(c)[1] < int(wh * 0.55) else 0.6),
+    )
+    if cv2.contourArea(best_contour) < 0.012 * float(wh * ww):
         return None
 
-    fx, fy, fw, fh = cv2.boundingRect(largest)
+    fx, fy, fw, fh = cv2.boundingRect(best_contour)
+    # Trim neck/collar extension if contour stretches too tall vertically
+    max_head_h = int(round(fw * 1.35))
+    if fh > max_head_h:
+        fh = max_head_h
+
     inv = 1.0 / scale
     full_x = max(0, int(round(fx * inv)))
     full_y = max(0, int(round(fy * inv)))

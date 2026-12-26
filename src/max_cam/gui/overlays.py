@@ -53,17 +53,17 @@ def analyze_framing(rgb: np.ndarray) -> FramingStatus:
     if not roi.detected:
         hints.append("Rostro no detectado claramente; mira de frente con buena luz")
     else:
-        if dx < -0.10:
+        if dx < -0.12:
             hints.append("Muévete un poco a tu derecha / centra la cámara")
-        elif dx > 0.10:
+        elif dx > 0.12:
             hints.append("Muévete un poco a tu izquierda / centra la cámara")
-        if dy < -0.12:
+        if dy < -0.15:
             hints.append("Inclina la cámara un poco hacia arriba (o baja el encuadre)")
-        elif dy > 0.12:
+        elif dy > 0.15:
             hints.append("Inclina la cámara un poco hacia abajo (ojos en el tercio superior)")
-        if height_ratio < 0.22:
+        if height_ratio < 0.18:
             hints.append("Acércate un poco más a la cámara")
-        elif height_ratio > 0.72:
+        elif height_ratio > 0.65:
             hints.append("Aléjate un poco para dejar aire arriba")
 
     centered = roi.detected and len(hints) == 0

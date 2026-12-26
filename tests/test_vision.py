@@ -113,3 +113,23 @@ def test_skin_luma_clipping_and_ycbcr_angle() -> None:
 
     with pytest.raises(ValueError):
         temporal_noise_std([np.zeros((10, 10, 3), dtype=np.uint8)])
+
+
+def test_face_roi_ignores_bright_red_orange_shirt_and_centers_portrait() -> None:
+    """detect_face_roi and analyze_framing isolate the face without merging red/orange shirts."""
+    import cv2
+
+    from max_cam.gui import analyze_framing
+
+    img = np.full((360, 640, 3), 30, dtype=np.uint8)
+    # Bright red/orange shirt spanning bottom third (y=220..360)
+    cv2.ellipse(img, (320, 330), (150, 110), 0, 0, 360, (220, 58, 28), -1)
+    # Centered face around upper-middle rule-of-thirds (y=95..215)
+    cv2.ellipse(img, (320, 155), (48, 62), 0, 0, 360, (194, 143, 117), -1)
+
+    roi = detect_face_roi(img)
+    assert roi.detected
+    # Face ROI bottom must stay near chin (~215-245), NOT swallow shirt down to y=360
+    assert roi.y + roi.h < 260
+    framing = analyze_framing(img)
+    assert framing.centered
