@@ -10,11 +10,17 @@ from rich.console import Console
 from rich.table import Table
 
 from max_cam import __version__
-from max_cam.calibration import ProfileStore, UVCBackupManager, run_simulation
+from max_cam.calibration import (
+    ProfileStore,
+    UVCBackupManager,
+    run_interactive_calibration,
+    run_simulation,
+)
 from max_cam.capture import PyAVFrameProvider, run_live_preview
 from max_cam.color import identity_lut, read_cube
 from max_cam.exceptions import MaxCamError
 from max_cam.models import ColorRange, ColorStyle
+from max_cam.obs import OBSFilterDeployer
 from max_cam.uvc import create_uvc_controller, discover_uvc_devices
 
 app = typer.Typer(
@@ -25,12 +31,31 @@ app = typer.Typer(
 console = Console()
 
 
-def _not_implemented_yet(command_name: str, planned_track: str) -> None:
-    console.print(
-        f"[yellow]'{command_name}' is registered in the base CLI and will be implemented in "
-        f"{planned_track}.[/yellow]"
-    )
-    raise typer.Exit(code=2)
+def _print_calibration_summary(
+    title: str,
+    *,
+    before_wb: float,
+    after_wb: float,
+    before_luma: float,
+    after_luma: float,
+    before_angle: float,
+    after_angle: float,
+    before_clip: float,
+    after_clip: float,
+    before_black: float,
+    after_black: float,
+) -> None:
+    table = Table(title=title)
+    table.add_column("Metric", style="cyan")
+    table.add_column("Before", justify="right")
+    table.add_column("After", justify="right", style="green")
+
+    table.add_row("White-sheet Oklab Chroma dE", f"{before_wb:.4f}", f"{after_wb:.4f}")
+    table.add_row("Skin Luma (Rec.709)", f"{before_luma:.3f}", f"{after_luma:.3f}")
+    table.add_row("Skin YCbCr Angle Error (deg)", f"{before_angle:.2f}", f"{after_angle:.2f}")
+    table.add_row("Close-up Clipped Fraction", f"{before_clip:.4f}", f"{after_clip:.4f}")
+    table.add_row("Black Floor (P02 Luma)", f"{before_black:.3f}", f"{after_black:.3f}")
+    console.print(table)
 
 
 @app.callback(invoke_without_command=True)
@@ -54,7 +79,7 @@ def main(
 def calibrate(
     profile: Annotated[
         str,
-        typer.Option("--profile", "-p", help="Profile name (e.g. dia)."),
+        typer.Option("--profile", "-p", help="Profile name (e.g. dia, noche)."),
     ] = "default",
     device: Annotated[
         str | None,
@@ -68,10 +93,78 @@ def calibrate(
         ColorRange,
         typer.Option("--color-range", help="Target OBS color range (partial or full)."),
     ] = ColorRange.PARTIAL,
+    width: Annotated[int, typer.Option("--width", help="Capture width.")] = 1920,
+    height: Annotated[int, typer.Option("--height", help="Capture height.")] = 1080,
+    fps: Annotated[int, typer.Option("--fps", help="Capture FPS.")] = 30,
+    countdown: Annotated[
+        int,
+        typer.Option("--countdown", help="Countdown seconds before each Stage 2 capture."),
+    ] = 3,
+    output_dir: Annotated[
+        Path,
+        typer.Option("--output-dir", help="Directory for .cube LUT and before_after.png."),
+    ] = Path("output"),
+    profiles_dir: Annotated[
+        Path,
+        typer.Option("--profiles-dir", help="Directory for saved JSON profiles."),
+    ] = Path("profiles"),
+    backups_dir: Annotated[
+        Path,
+        typer.Option("--backups-dir", help="Directory for UVC rollback backups."),
+    ] = Path("backups"),
+    interactive: Annotated[
+        bool,
+        typer.Option("--interactive/--no-prompt", help="Wait for Enter prompts between steps."),
+    ] = True,
 ) -> None:
     """Run full Stage 1 (UVC) + Stage 2 (4-capture LUT) calibration wizard."""
-    _ = (profile, device, style, color_range)
-    _not_implemented_yet("calibrate", "Track 5 (calibration-cli-obs)")
+    try:
+        report = run_interactive_calibration(
+            profile_name=profile,
+            device=device,
+            style=style,
+            color_range=color_range,
+            width=width,
+            height=height,
+            fps=fps,
+            countdown_s=countdown,
+            output_dir=output_dir,
+            profiles_dir=profiles_dir,
+            backups_dir=backups_dir,
+            interactive=interactive,
+            notify_fn=console.print,
+        )
+    except MaxCamError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+    except KeyboardInterrupt as exc:
+        console.print("[yellow]Calibración cancelada. Estado UVC inicial restaurado.[/yellow]")
+        raise typer.Exit(code=130) from exc
+
+    s1 = report.stage1
+    opt = report.stage2.optimization
+    _print_calibration_summary(
+        f"AutoCamCal-OBS Calibration ({profile} | {style.value})",
+        before_wb=opt.before_white_delta_e,
+        after_wb=opt.after_white_delta_e,
+        before_luma=opt.before_skin_luma,
+        after_luma=opt.after_skin_luma,
+        before_angle=opt.before_skin_angle_err,
+        after_angle=opt.after_skin_angle_err,
+        before_clip=opt.before_closeup_clipped,
+        after_clip=opt.after_closeup_clipped,
+        before_black=opt.before_black_p02,
+        after_black=opt.after_black_p02,
+    )
+    console.print(
+        f"UVC -> Focus={s1.focus_value}, WB={s1.white_balance_kelvin}K, "
+        f"Exposure={s1.exposure_value}, Gain={s1.gain_value}"
+    )
+    console.print(
+        f"Artifacts -> LUT={report.stage2.lut_path} | "
+        f"Preview={report.stage2.before_after_path} | "
+        f"Profile={report.stage2.profile_path}"
+    )
 
 
 @app.command()
@@ -168,10 +261,31 @@ def deploy_obs(
     ],
     host: Annotated[str, typer.Option("--host", help="obs-websocket host.")] = "localhost",
     port: Annotated[int, typer.Option("--port", help="obs-websocket port.")] = 4455,
+    password: Annotated[
+        str | None,
+        typer.Option("--password", help="obs-websocket password (or OBS_WEBSOCKET_PASSWORD env)."),
+    ] = None,
+    profiles_dir: Annotated[
+        Path,
+        typer.Option("--profiles-dir", help="Directory containing saved JSON profiles."),
+    ] = Path("profiles"),
 ) -> None:
     """Optionally deploy clut_filter and sharpness_filter to OBS via obs-websocket v5."""
-    _ = (profile, source, host, port)
-    _not_implemented_yet("deploy-obs", "Track 5 (calibration-cli-obs)")
+    try:
+        cfg = ProfileStore(profiles_dir).load(profile)
+        deployer = OBSFilterDeployer(host=host, port=port, password=password)
+        report = deployer.deploy_profile(cfg, source_name=source)
+    except MaxCamError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+
+    for warning in report.warnings:
+        console.print(f"[yellow]Warning: {warning}[/yellow]")
+    console.print(
+        f"[green]OBS filters deployed on '{report.source_name}': "
+        f"clut_filter={report.lut_action} ({report.lut_path}), "
+        f"sharpness_filter={report.sharpen_action}.[/green]"
+    )
 
 
 @app.command("restore-backup")
@@ -290,38 +404,19 @@ def simulate(
 
     s1 = report.stage1
     opt = report.stage2.optimization
-
-    table = Table(title=f"AutoCamCal-OBS Simulation ({report.scene_name} | {style.value})")
-    table.add_column("Metric", style="cyan")
-    table.add_column("Before", justify="right")
-    table.add_column("After", justify="right", style="green")
-
-    table.add_row(
-        "White-sheet Oklab Chroma dE",
-        f"{opt.before_white_delta_e:.4f}",
-        f"{opt.after_white_delta_e:.4f}",
+    _print_calibration_summary(
+        f"AutoCamCal-OBS Simulation ({report.scene_name} | {style.value})",
+        before_wb=opt.before_white_delta_e,
+        after_wb=opt.after_white_delta_e,
+        before_luma=opt.before_skin_luma,
+        after_luma=opt.after_skin_luma,
+        before_angle=opt.before_skin_angle_err,
+        after_angle=opt.after_skin_angle_err,
+        before_clip=opt.before_closeup_clipped,
+        after_clip=opt.after_closeup_clipped,
+        before_black=opt.before_black_p02,
+        after_black=opt.after_black_p02,
     )
-    table.add_row(
-        "Skin Luma (Rec.709)",
-        f"{opt.before_skin_luma:.3f}",
-        f"{opt.after_skin_luma:.3f}",
-    )
-    table.add_row(
-        "Skin YCbCr Angle Error (deg)",
-        f"{opt.before_skin_angle_err:.2f}",
-        f"{opt.after_skin_angle_err:.2f}",
-    )
-    table.add_row(
-        "Close-up Clipped Fraction",
-        f"{opt.before_closeup_clipped:.4f}",
-        f"{opt.after_closeup_clipped:.4f}",
-    )
-    table.add_row(
-        "Black Floor (P02 Luma)",
-        f"{opt.before_black_p02:.3f}",
-        f"{opt.after_black_p02:.3f}",
-    )
-    console.print(table)
     console.print(
         f"UVC -> Focus={s1.focus_value}, WB={s1.white_balance_kelvin}K, "
         f"Exposure={s1.exposure_value}, Gain={s1.gain_value}"
