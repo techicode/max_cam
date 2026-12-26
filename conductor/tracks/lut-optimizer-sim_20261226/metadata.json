@@ -5,22 +5,25 @@
   "status": "in_progress",
   "branch": "track/lut-optimizer-sim",
   "created": "2026-12-26T18:39:45-03:00",
-  "updated": "2026-12-26T18:45:30-03:00",
-  "current_phase": 3,
-  "current_task": "3.1",
+  "updated": "2026-12-26T18:48:30-03:00",
+  "current_phase": 4,
+  "current_task": "4.1",
   "phases": {
     "total": 4,
-    "completed": 2
+    "completed": 3
   },
   "tasks": {
     "total": 9,
-    "completed": 5
+    "completed": 7
   },
   "commits": [
     "ebbb71f: feat(mock): add MockUVCController and physically reactive MockFrameProvider (lut-optimizer-sim_20261226)",
     "dfe9c7c: test(mock): verify dynamic specs, UVC scene physics, and rollback guard (lut-optimizer-sim_20261226)",
     "285fb87: chore(conductor): complete phase 1 of lut-optimizer-sim_20261226",
     "7c41e34: feat(vision): add face/skin ROI, white-sheet anti-clipping, sharpness, noise, and skin metrics (lut-optimizer-sim_20261226)",
-    "e0b9321: test(vision): verify anti-clipping, sharpness peak, noise, and YCbCr skin angle (lut-optimizer-sim_20261226)"
+    "e0b9321: test(vision): verify anti-clipping, sharpness peak, noise, and YCbCr skin angle (lut-optimizer-sim_20261226)",
+    "2ebf7b1: chore(conductor): complete phase 2 of lut-optimizer-sim_20261226",
+    "356a1be: feat(color): add parametric Oklab/PCHIP LUT optimizer with shadow and highlight roll-offs (lut-optimizer-sim_20261226)",
+    "4d12f75: test(color): verify degraded-scene LUT convergence, disk verification, and presets (lut-optimizer-sim_20261226)"
   ]
 }

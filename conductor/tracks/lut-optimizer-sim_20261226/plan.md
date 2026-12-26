@@ -42,12 +42,12 @@ Build the monotonic PCHIP LUT optimizer in Oklab + YCbCr with shadow/highlight r
 
 ### Tasks
 
-- [ ] Task 3.1: Implement `src/max_cam/color/optimizer.py` (`FourCaptureBundle`, `LUTOptimizationResult`, `optimize_lut_from_captures`) using `PchipInterpolator`, bounded shadow slope, deep-shadow chroma roll-off (`luma < 0.06`), Capture C filmic highlight roll-off, and presets (`neutral`, `warm_natural`, `filmic`).
-- [ ] Task 3.2: Write `tests/test_optimizer.py` verifying degraded scenes (cool tint, washed grey veil, clipped forehead, dark shadows) achieve measurable Oklab/exposure improvement using the `.cube` reloaded from disk and verified with `verify_cube_file`.
+- [x] Task 3.1: Implement `src/max_cam/color/optimizer.py` (`FourCaptureBundle`, `LUTOptimizationResult`, `optimize_lut_from_captures`) using `PchipInterpolator`, bounded shadow slope, deep-shadow chroma roll-off (`luma < 0.06`), Capture C filmic highlight roll-off, and presets (`neutral`, `warm_natural`, `filmic`).
+- [x] Task 3.2: Write `tests/test_optimizer.py` verifying degraded scenes (cool tint, washed grey veil, clipped forehead, dark shadows) achieve measurable Oklab/exposure improvement using the `.cube` reloaded from disk and verified with `verify_cube_file`.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
 
 ## Phase 4: Calibration Pipeline & `simulate` CLI Command
 
