@@ -3,7 +3,7 @@
 **Track ID:** `color-engine_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [ ] Not Started
+**Status:** [~] In Progress
 
 ## Overview
 
@@ -15,12 +15,12 @@ Implement vectorized perceptual and broadcast color-space transforms required fo
 
 ### Tasks
 
-- [ ] Task 1.1: Implement `src/max_cam/color/spaces.py` (`srgb_to_linear`, `linear_to_srgb`, `linear_rgb_to_oklab`, `oklab_to_linear_rgb`, `srgb_to_oklab`, `oklab_delta_e`, `srgb_to_ycbcr_bt709`, `skin_tone_angle_deg`).
-- [ ] Task 1.2: Write `tests/test_color_spaces.py` verifying sRGB ↔ Linear ↔ Oklab round-trips, D65 neutral grey invariance, Rec.709 neutral `(Cb=0, Cr=0)`, and YCbCr skin-tone angle (~123°).
+- [x] Task 1.1: Implement `src/max_cam/color/spaces.py` (`srgb_to_linear`, `linear_to_srgb`, `linear_rgb_to_oklab`, `oklab_to_linear_rgb`, `srgb_to_oklab`, `oklab_delta_e`, `srgb_to_ycbcr_bt709`, `skin_tone_angle_deg`).
+- [x] Task 1.2: Write `tests/test_color_spaces.py` verifying sRGB ↔ Linear ↔ Oklab round-trips, D65 neutral grey invariance, Rec.709 neutral `(Cb=0, Cr=0)`, and YCbCr skin-tone angle (~123°).
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
 
 ## Phase 2: Clean-Room OBS Parity Filters (`obs_filters.py`)
 
