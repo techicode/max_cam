@@ -16,6 +16,11 @@ from max_cam.color.obs_filters import (
     apply_obs_pipeline,
     apply_sharpen,
 )
+from max_cam.color.optimizer import (
+    FourCaptureBundle,
+    LUTOptimizationResult,
+    optimize_lut_from_captures,
+)
 from max_cam.color.preview_image import render_before_after, save_before_after_png
 from max_cam.color.spaces import (
     SKIN_TONE_TARGET_ANGLE_DEG,
@@ -33,6 +38,8 @@ from max_cam.color.spaces import (
 __all__ = [
     "CUBE_DEFAULT_SIZE",
     "CubeValidationReport",
+    "FourCaptureBundle",
+    "LUTOptimizationResult",
     "SKIN_TONE_TARGET_ANGLE_DEG",
     "apply_lut_trilinear",
     "apply_obs_pipeline",
@@ -43,6 +50,7 @@ __all__ = [
     "oklab_delta_e",
     "oklab_to_linear_rgb",
     "oklab_to_srgb",
+    "optimize_lut_from_captures",
     "read_cube",
     "render_before_after",
     "save_before_after_png",
