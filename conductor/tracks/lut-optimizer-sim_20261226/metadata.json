@@ -1,0 +1,18 @@
+{
+  "id": "lut-optimizer-sim_20261226",
+  "title": "Synthetic Providers, Vision Metrics, Parametric LUT Optimizer & simulate CLI",
+  "type": "feature",
+  "status": "pending",
+  "branch": "track/lut-optimizer-sim",
+  "created": "2026-12-26T18:39:45-03:00",
+  "updated": "2026-12-26T18:39:45-03:00",
+  "phases": {
+    "total": 4,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 9,
+    "completed": 0
+  },
+  "commits": []
+}
