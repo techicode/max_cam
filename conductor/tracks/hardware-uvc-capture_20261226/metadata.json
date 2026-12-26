@@ -1,0 +1,18 @@
+{
+  "id": "hardware-uvc-capture_20261226",
+  "title": "PyAV Capture Engine, Physical UVC Backends & Hardware CLI Commands",
+  "type": "feature",
+  "status": "pending",
+  "branch": "track/hardware-uvc-capture",
+  "created": "2026-12-26T18:53:00-03:00",
+  "updated": "2026-12-26T18:53:00-03:00",
+  "phases": {
+    "total": 3,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 7,
+    "completed": 0
+  },
+  "commits": []
+}
