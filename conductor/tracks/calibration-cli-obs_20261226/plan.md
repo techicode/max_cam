@@ -3,7 +3,7 @@
 **Track ID:** `calibration-cli-obs_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [~] In Progress
+**Status:** [x] Complete
 
 ## Overview
 
@@ -41,18 +41,18 @@ Document installation, OBS parity configuration, and CLI usage, and run complete
 
 ### Tasks
 
-- [ ] Task 3.1: Write `README.md` covering `uv` installation, OBS `Rec. 709` (`Partial`/`Full`) parity setup, standalone calibration workflow, all 7 CLI commands, and safety/verification guarantees.
-- [ ] Task 3.2: Run final project verification (`uv run pytest`, `uv run ruff check src tests`, `uv run max-cam --help`, `uv run max-cam simulate`, `uv run max-cam list-devices`) and finalize Conductor tracking.
+- [x] Task 3.1: Write `README.md` covering `uv` installation, OBS `Rec. 709` (`Partial`/`Full`) parity setup, standalone calibration workflow, all 7 CLI commands, and safety/verification guarantees.
+- [x] Task 3.2: Run final project verification (`uv run pytest`, `uv run ruff check src tests`, `uv run max-cam --help`, `uv run max-cam simulate`, `uv run max-cam list-devices`) and finalize Conductor tracking.
 
 ### Verification
 
-- [ ] `uv run pytest`, `uv run ruff check src tests`, `uv run max-cam simulate`, and `uv run max-cam list-devices` pass cleanly.
+- [x] `uv run pytest`, `uv run ruff check src tests`, `uv run max-cam simulate`, and `uv run max-cam list-devices` pass cleanly.
 
 ## Final Verification
 
-- [ ] All acceptance criteria in [spec.md](./spec.md) met.
-- [ ] All 5 roadmap tracks complete on `main`.
-- [ ] `conductor/tracks.md` and track status updated, `track/calibration-cli-obs` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
+- [x] All acceptance criteria in [spec.md](./spec.md) met.
+- [x] All 5 roadmap tracks complete on `main`.
+- [x] `conductor/tracks.md` and track status updated, `track/calibration-cli-obs` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
 
 ---
 

@@ -2,19 +2,19 @@
   "id": "calibration-cli-obs_20261226",
   "title": "Interactive calibrate Wizard, Isolated obs-websocket v5 Deployment & Docs",
   "type": "feature",
-  "status": "in_progress",
+  "status": "complete",
   "branch": "track/calibration-cli-obs",
   "created": "2026-12-26T19:11:00-03:00",
-  "updated": "2026-12-26T19:20:00-03:00",
+  "updated": "2026-12-26T19:24:00-03:00",
   "current_phase": 3,
-  "current_task": "3.1",
+  "current_task": "3.2",
   "phases": {
     "total": 3,
-    "completed": 2
+    "completed": 3
   },
   "tasks": {
     "total": 6,
-    "completed": 4
+    "completed": 6
   },
   "commits": [
     "c74962c: feat(obs): add isolated obs-websocket v5 filter deployer (calibration-cli-obs_20261226)",
@@ -22,6 +22,8 @@
     "39df413: chore(conductor): complete phase 1 of calibration-cli-obs_20261226",
     "d0ae724: feat(calibration): add interactive guided wizard with rollback and 4-capture countdown (calibration-cli-obs_20261226)",
     "b5f4d81: feat(cli): wire calibrate and deploy-obs commands (calibration-cli-obs_20261226)",
-    "a413085: test(cli): verify calibrate wizard, Ctrl+C rollback, and deploy-obs (calibration-cli-obs_20261226)"
+    "a413085: test(cli): verify calibrate wizard, Ctrl+C rollback, and deploy-obs (calibration-cli-obs_20261226)",
+    "b887ebd: chore(conductor): complete phase 2 of calibration-cli-obs_20261226",
+    "108817b: docs(readme): document installation, OBS parity workflow, and CLI reference (calibration-cli-obs_20261226)"
   ]
 }
