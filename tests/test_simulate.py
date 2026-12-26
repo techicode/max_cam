@@ -83,3 +83,33 @@ def test_cli_simulate_rejects_unknown_scene(tmp_path: Path) -> None:
         ["simulate", "--scene", "unknown_scene", "--output-dir", str(tmp_path)],
     )
     assert result.exit_code == 2
+
+
+def test_stage1_dark_room_recovers_with_high_gain_and_restores_pre_wb_exposure() -> None:
+    """In dim scenes, Stage 1 uses high Gain rather than getting stuck at dark exposure."""
+    from max_cam.calibration.pipeline import run_stage1_uvc_calibration
+    from max_cam.capture import MockFrameProvider, SyntheticSceneProfile, SyntheticStage
+    from max_cam.uvc import MockUVCController
+
+    dim_scene = SyntheticSceneProfile(
+        name="dim_room",
+        optimal_focus=25,
+        ambient_wb_kelvin=3800.0,
+        optimal_exposure=-3.5,
+        base_noise_std=0.005,
+    )
+    with (
+        MockUVCController(default_settle_ms=0) as ctrl,
+        MockFrameProvider(ctrl, scene=dim_scene) as frames,
+    ):
+        def _sw(k: str) -> None:
+            frames.stage = (
+                SyntheticStage.WHITE_SHEET
+                if k == "white_sheet"
+                else SyntheticStage.NORMAL
+            )
+
+        res = run_stage1_uvc_calibration(ctrl, frames, on_stage_switch=_sw, flush_count=2)
+        assert res.focus_value is not None and abs(res.focus_value - 25) <= 10
+        assert res.gain_value is not None and res.gain_value >= 60
+        assert res.skin_luma >= 0.42

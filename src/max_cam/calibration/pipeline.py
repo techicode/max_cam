@@ -99,41 +99,51 @@ def _calibrate_focus(
     flush_count: int,
 ) -> tuple[int | None, float]:
     specs = controller.get_specs()
+    frames.flush_buffer(flush_count)
+    initial_frame = frames.read_frame().rgb
+    # Lock face ROI once on the initial frame so blur does not cause ROI jumping.
+    face_roi = detect_face_roi(initial_frame)
+
     if UVCControlName.FOCUS not in specs:
-        frame = frames.read_frame().rgb
-        return None, laplacian_sharpness(frame)
+        return None, laplacian_sharpness(initial_frame, roi=face_roi)
 
     spec = specs[UVCControlName.FOCUS]
-    coarse_pts = sorted({spec.clamp_and_snap(int(v)) for v in np.linspace(
-        spec.min_value, spec.max_value, 9
-    )})
+    current_focus = controller.get_control(UVCControlName.FOCUS).value
+    coarse_pts = sorted(
+        {
+            spec.clamp_and_snap(int(v))
+            for v in np.linspace(spec.min_value, spec.max_value, 7)
+        }
+        | {spec.clamp_and_snap(current_focus), spec.clamp_and_snap(spec.default)}
+    )
 
-    best_focus = spec.default
+    best_focus = spec.clamp_and_snap(current_focus)
     best_sharp = -1.0
+    tested: set[int] = set()
     for val in coarse_pts:
         applied = _set_and_flush(controller, frames, UVCControlName.FOCUS, val, flush_count)
-        img = frames.read_frame().rgb
-        roi = detect_face_roi(img)
-        score = laplacian_sharpness(img, roi=roi)
+        tested.add(applied)
+        avg_img = frames.read_averaged_frames(2)
+        score = laplacian_sharpness(avg_img, roi=face_roi)
         if score > best_sharp:
             best_sharp = score
             best_focus = applied
 
-    # Local refinement around best coarse focus using step-level golden/neighborhood search
+    # Local refinement around best coarse focus
     step = spec.step
-    span = max(step * 4, (spec.max_value - spec.min_value) // 8)
+    span = max(step * 3, (spec.max_value - spec.min_value) // 10)
     lo = spec.clamp_and_snap(best_focus - span)
     hi = spec.clamp_and_snap(best_focus + span)
-    tested = set(coarse_pts)
-    candidates = [spec.clamp_and_snap(v) for v in range(lo, hi + 1, step)]
-    for val in candidates:
+    fine_pts = sorted(
+        {spec.clamp_and_snap(int(v)) for v in np.linspace(lo, hi, 7)}
+    )
+    for val in fine_pts:
         if val in tested:
             continue
         tested.add(val)
         applied = _set_and_flush(controller, frames, UVCControlName.FOCUS, val, flush_count)
-        img = frames.read_frame().rgb
-        roi = detect_face_roi(img)
-        score = laplacian_sharpness(img, roi=roi)
+        avg_img = frames.read_averaged_frames(2)
+        score = laplacian_sharpness(avg_img, roi=face_roi)
         if score > best_sharp:
             best_sharp = score
             best_focus = applied
@@ -148,13 +158,14 @@ def _ensure_white_sheet_linear_exposure(
     flush_count: int,
 ) -> WhiteSheetReport:
     specs = controller.get_specs()
+    frames.flush_buffer(flush_count)
     report = evaluate_white_sheet_roi(frames.read_frame().rgb)
     if UVCControlName.EXPOSURE not in specs:
         return report
 
     exp_spec = specs[UVCControlName.EXPOSURE]
     current_exp = controller.get_control(UVCControlName.EXPOSURE).value
-    for _ in range(8):
+    for _ in range(7):
         if report.in_linear_zone:
             break
         if report.status == "overexposed" and current_exp > exp_spec.min_value:
@@ -173,6 +184,16 @@ def _ensure_white_sheet_linear_exposure(
                 current_exp + exp_spec.step,
                 flush_count,
             )
+        elif (
+            report.status == "underexposed"
+            and UVCControlName.GAIN in specs
+            and controller.get_control(UVCControlName.GAIN).value
+            < specs[UVCControlName.GAIN].max_value
+        ):
+            gs = specs[UVCControlName.GAIN]
+            cur_g = controller.get_control(UVCControlName.GAIN).value
+            next_g = gs.clamp_and_snap(cur_g + max(gs.step, (gs.max_value - gs.min_value) // 4))
+            _set_and_flush(controller, frames, UVCControlName.GAIN, next_g, flush_count)
         else:
             break
         report = evaluate_white_sheet_roi(frames.read_frame().rgb)
@@ -184,46 +205,70 @@ def _calibrate_white_balance(
     frames: FrameProvider,
     flush_count: int,
 ) -> tuple[int | None, WhiteSheetReport]:
-    report = _ensure_white_sheet_linear_exposure(controller, frames, flush_count)
     specs = controller.get_specs()
-    if UVCControlName.WHITE_BALANCE not in specs:
-        return None, report
+    pre_exp = (
+        controller.get_control(UVCControlName.EXPOSURE)
+        if UVCControlName.EXPOSURE in specs
+        else None
+    )
+    pre_gain = (
+        controller.get_control(UVCControlName.GAIN)
+        if UVCControlName.GAIN in specs
+        else None
+    )
 
-    spec = specs[UVCControlName.WHITE_BALANCE]
-    lo, hi = spec.min_value, spec.max_value
-    best_wb = spec.default
-    best_err = float("inf")
-    best_report = report
+    try:
+        report = _ensure_white_sheet_linear_exposure(controller, frames, flush_count)
+        if UVCControlName.WHITE_BALANCE not in specs:
+            return None, report
 
-    # Coarse 1D scan followed by local narrowing around optimal Kelvin
-    coarse = sorted({spec.clamp_and_snap(int(v)) for v in np.linspace(lo, hi, 9)})
-    for val in coarse:
-        applied = _set_and_flush(controller, frames, UVCControlName.WHITE_BALANCE, val, flush_count)
-        rep = evaluate_white_sheet_roi(frames.read_frame().rgb)
-        r, g, b = rep.mean_rgb_8bit
-        err = abs(r - b) + 0.35 * abs(g - 0.5 * (r + b))
-        if err < best_err:
-            best_err = err
-            best_wb = applied
-            best_report = rep
+        spec = specs[UVCControlName.WHITE_BALANCE]
+        lo, hi = spec.min_value, spec.max_value
+        best_wb = spec.default
+        best_err = float("inf")
+        best_report = report
 
-    # Narrow 1D sweep around coarse winner
-    step_span = max(spec.step * 4, (hi - lo) // 10)
-    fine_lo = spec.clamp_and_snap(best_wb - step_span)
-    fine_hi = spec.clamp_and_snap(best_wb + step_span)
-    fine_pts = sorted({spec.clamp_and_snap(int(v)) for v in np.linspace(fine_lo, fine_hi, 9)})
-    for val in fine_pts:
-        applied = _set_and_flush(controller, frames, UVCControlName.WHITE_BALANCE, val, flush_count)
-        rep = evaluate_white_sheet_roi(frames.read_frame().rgb)
-        r, g, b = rep.mean_rgb_8bit
-        err = abs(r - b) + 0.35 * abs(g - 0.5 * (r + b))
-        if err < best_err:
-            best_err = err
-            best_wb = applied
-            best_report = rep
+        coarse = sorted({spec.clamp_and_snap(int(v)) for v in np.linspace(lo, hi, 7)})
+        for val in coarse:
+            applied = _set_and_flush(
+                controller, frames, UVCControlName.WHITE_BALANCE, val, flush_count
+            )
+            rep = evaluate_white_sheet_roi(frames.read_averaged_frames(2))
+            r, g, b = rep.mean_rgb_8bit
+            err = abs(r - b) + 0.35 * abs(g - 0.5 * (r + b))
+            if err < best_err:
+                best_err = err
+                best_wb = applied
+                best_report = rep
 
-    _set_and_flush(controller, frames, UVCControlName.WHITE_BALANCE, best_wb, flush_count)
-    return best_wb, best_report
+        step_span = max(spec.step * 4, (hi - lo) // 8)
+        fine_lo = spec.clamp_and_snap(best_wb - step_span)
+        fine_hi = spec.clamp_and_snap(best_wb + step_span)
+        fine_pts = sorted({spec.clamp_and_snap(int(v)) for v in np.linspace(fine_lo, fine_hi, 5)})
+        for val in fine_pts:
+            applied = _set_and_flush(
+                controller, frames, UVCControlName.WHITE_BALANCE, val, flush_count
+            )
+            rep = evaluate_white_sheet_roi(frames.read_averaged_frames(2))
+            r, g, b = rep.mean_rgb_8bit
+            err = abs(r - b) + 0.35 * abs(g - 0.5 * (r + b))
+            if err < best_err:
+                best_err = err
+                best_wb = applied
+                best_report = rep
+
+        _set_and_flush(controller, frames, UVCControlName.WHITE_BALANCE, best_wb, flush_count)
+        return best_wb, best_report
+    finally:
+        # Restore pre-WB exposure/gain so temporary sheet lighting never darkens the room step.
+        if pre_exp is not None:
+            _set_and_flush(
+                controller, frames, UVCControlName.EXPOSURE, pre_exp.value, flush_count
+            )
+        if pre_gain is not None:
+            _set_and_flush(
+                controller, frames, UVCControlName.GAIN, pre_gain.value, flush_count
+            )
 
 
 def _calibrate_exposure_and_gain(
@@ -237,18 +282,55 @@ def _calibrate_exposure_and_gain(
     has_exp = UVCControlName.EXPOSURE in specs
     has_gain = UVCControlName.GAIN in specs
 
+    frames.flush_buffer(flush_count)
+    initial_rgb = frames.read_frame().rgb
+    locked_roi = detect_face_roi(initial_rgb)
+    local_sharp_ref = max(sharp_baseline, laplacian_sharpness(initial_rgb, roi=locked_roi), 1.0)
+
     if not has_exp and not has_gain:
         seq = [frames.read_frame().rgb for _ in range(3)]
-        luma, clipped = skin_clipping_and_luma(seq[-1])
-        return None, None, temporal_noise_std(seq), motion_blur_score(seq[-1]), luma, clipped
+        luma, clipped = skin_clipping_and_luma(seq[-1], roi=locked_roi)
+        return (
+            None,
+            None,
+            temporal_noise_std(seq),
+            motion_blur_score(seq[-1], roi=locked_roi, sharp_reference=local_sharp_ref),
+            luma,
+            clipped,
+        )
+
+    def _eval_pair(
+        exp_v: int | None,
+        gain_v: int | None,
+    ) -> tuple[float, tuple[float, float, float, float]]:
+        if exp_v is not None:
+            _set_and_flush(controller, frames, UVCControlName.EXPOSURE, exp_v, flush_count)
+        if gain_v is not None:
+            _set_and_flush(controller, frames, UVCControlName.GAIN, gain_v, flush_count)
+
+        seq = [frames.read_frame().rgb for _ in range(3)]
+        noise = temporal_noise_std(seq)
+        blur = motion_blur_score(seq[-1], roi=locked_roi, sharp_reference=local_sharp_ref)
+        luma, clipped = skin_clipping_and_luma(seq[-1], roi=locked_roi)
+
+        if luma < 0.52:
+            luma_penalty = (0.52 - luma) ** 2 * 55.0
+        elif luma > 0.68:
+            luma_penalty = (luma - 0.68) ** 2 * 45.0
+        else:
+            luma_penalty = (luma - 0.59) ** 2 * 3.0
+
+        clip_penalty = max(0.0, clipped - 0.004) * 60.0 + clipped * 5.0
+        blur_penalty = max(0.0, blur - 0.20) * 2.5
+        total_cost = luma_penalty + clip_penalty + noise * 14.0 + blur_penalty
+        return total_cost, (noise, blur, luma, clipped)
 
     exp_candidates: list[int | None]
     if has_exp:
         es = specs[UVCControlName.EXPOSURE]
-        # Explore bounded exposure neighborhood avoiding ultra-slow shutter blur
         raw_exps = [
             es.clamp_and_snap(v)
-            for v in range(max(es.min_value, -8), min(es.max_value, -3) + 1, es.step)
+            for v in range(max(es.min_value, -7), min(es.max_value, -3) + 1, es.step)
         ]
         exp_candidates = list(dict.fromkeys(raw_exps)) or [es.default]
     else:
@@ -257,46 +339,49 @@ def _calibrate_exposure_and_gain(
     gain_candidates: list[int | None]
     if has_gain:
         gs = specs[UVCControlName.GAIN]
-        raw_gains = [gs.clamp_and_snap(v) for v in (0, 15, 35, 65)]
+        fractions = (0.0, 0.12, 0.28, 0.48, 0.68, 0.85, 1.0)
+        raw_gains = [
+            gs.clamp_and_snap(int(round(gs.min_value + f * (gs.max_value - gs.min_value))))
+            for f in fractions
+        ]
         gain_candidates = list(dict.fromkeys(raw_gains))
     else:
         gain_candidates = [None]
 
+    # Coordinate + neighborhood search over Exposure and full-range Gain
+    mid_gain = gain_candidates[len(gain_candidates) // 2]
+    best_exp = exp_candidates[len(exp_candidates) // 2]
     best_score = float("inf")
-    best_exp: int | None = None
-    best_gain: int | None = None
-    best_metrics = (0.0, 0.0, 0.60, 0.0)
+    best_metrics = (0.0, 0.0, 0.55, 0.0)
 
-    for exp_val in exp_candidates:
-        if exp_val is not None:
-            _set_and_flush(controller, frames, UVCControlName.EXPOSURE, exp_val, flush_count)
-        for gain_val in gain_candidates:
-            if gain_val is not None:
-                _set_and_flush(controller, frames, UVCControlName.GAIN, gain_val, flush_count)
+    # Pass 1: find best Exposure at moderate gain
+    for ev in exp_candidates:
+        cost, met = _eval_pair(ev, mid_gain)
+        if cost < best_score:
+            best_score = cost
+            best_exp = ev
+            best_metrics = met
 
-            seq = [frames.read_frame().rgb for _ in range(3)]
-            roi = detect_face_roi(seq[-1])
-            noise = temporal_noise_std(seq)
-            blur = motion_blur_score(seq[-1], roi=roi, sharp_reference=sharp_baseline)
-            luma, clipped = skin_clipping_and_luma(seq[-1], roi=roi)
+    # Pass 2: sweep full Gain range at best_exp
+    best_gain = mid_gain
+    for gv in gain_candidates:
+        cost, met = _eval_pair(best_exp, gv)
+        if cost < best_score:
+            best_score = cost
+            best_gain = gv
+            best_metrics = met
 
-            # Target skin luma 0.55-0.68, <0.5% clipped face pixels, low noise & blur
-            luma_penalty = 0.0
-            if luma < 0.55:
-                luma_penalty = (0.55 - luma) ** 2 * 35.0
-            elif luma > 0.68:
-                luma_penalty = (luma - 0.68) ** 2 * 40.0
-            else:
-                luma_penalty = (luma - 0.61) ** 2 * 3.0
-
-            clip_penalty = max(0.0, clipped - 0.004) * 50.0 + clipped * 4.0
-            total_cost = luma_penalty + clip_penalty + noise * 18.0 + blur * 2.5
-
-            if total_cost < best_score:
-                best_score = total_cost
-                best_exp = exp_val
-                best_gain = gain_val
-                best_metrics = (noise, blur, luma, clipped)
+    # Pass 3: check +-1 exposure neighbor around best_gain
+    if has_exp and best_exp is not None:
+        es = specs[UVCControlName.EXPOSURE]
+        for delta in (-es.step, es.step):
+            cand_exp = es.clamp_and_snap(best_exp + delta)
+            if cand_exp != best_exp and cand_exp in exp_candidates:
+                cost, met = _eval_pair(cand_exp, best_gain)
+                if cost < best_score:
+                    best_score = cost
+                    best_exp = cand_exp
+                    best_metrics = met
 
     if best_exp is not None:
         _set_and_flush(controller, frames, UVCControlName.EXPOSURE, best_exp, flush_count)

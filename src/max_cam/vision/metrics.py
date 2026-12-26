@@ -227,11 +227,11 @@ def evaluate_white_sheet_roi(rgb: np.ndarray, roi_fraction: float = 0.36) -> Whi
 
 
 def laplacian_sharpness(rgb: np.ndarray, roi: FaceROI | None = None) -> float:
-    """Compute Laplacian variance sharpness on the face ROI."""
+    """Compute Laplacian variance sharpness on the face ROI in [0, 255] luma scale."""
     img = normalize_srgb_image(rgb)
     box = roi or detect_face_roi(img)
     crop = box.slice_image(img)
-    gray = cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY).astype(np.float64)
+    gray = cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY).astype(np.float64) * 255.0
     lap = cv2.Laplacian(gray, cv2.CV_64F)
     return float(lap.var())
 

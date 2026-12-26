@@ -71,12 +71,36 @@ def analyze_framing(rgb: np.ndarray) -> FramingStatus:
     return FramingStatus(face_roi=roi, centered=centered, hint=hint_text, luma=luma)
 
 
+def _ascii_for_cv2(text: str) -> str:
+    """Transliterate UTF-8 punctuation/accents to ASCII for cv2.putText."""
+    table = str.maketrans(
+        {
+            "—": "-",
+            "–": "-",
+            "á": "a",
+            "é": "e",
+            "í": "i",
+            "ó": "o",
+            "ú": "u",
+            "Á": "A",
+            "É": "E",
+            "Í": "I",
+            "Ó": "O",
+            "Ú": "U",
+            "ñ": "n",
+            "Ñ": "N",
+            "°": " deg",
+        }
+    )
+    return text.translate(table).encode("ascii", errors="ignore").decode("ascii")
+
+
 def _draw_banner(canvas: np.ndarray, text: str, bg_rgb: tuple[int, int, int]) -> None:
     _, w, _ = canvas.shape
     cv2.rectangle(canvas, (0, 0), (w, 32), bg_rgb, -1)
     cv2.putText(
         canvas,
-        text[:86],
+        _ascii_for_cv2(text)[:86],
         (10, 22),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.52,

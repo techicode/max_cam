@@ -17,6 +17,7 @@ from max_cam.calibration.pipeline import (
 )
 from max_cam.calibration.store import ProfileStore, UVCBackupManager, uvc_rollback_guard
 from max_cam.capture.base import FrameProvider
+from max_cam.capture.mock import MockFrameProvider
 from max_cam.capture.pyav import PyAVFrameProvider
 from max_cam.color import FourCaptureBundle
 from max_cam.models import (
@@ -136,11 +137,12 @@ def run_interactive_calibration(
                 if prompter is not None:
                     prompter("Presiona Enter en postura normal...")
 
+        hw_flush = 2 if isinstance(frames, MockFrameProvider) else 10
         stage1 = run_stage1_uvc_calibration(
             controller,
             frames,
             on_stage_switch=_stage1_prompt,
-            flush_count=2,
+            flush_count=hw_flush,
         )
 
         # Stage 2: 4 guided captures

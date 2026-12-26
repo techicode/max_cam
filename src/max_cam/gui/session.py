@@ -382,10 +382,14 @@ class GuiCalibrationSession:
             white_sheet=sheet,
         )
 
+    def _flush_count(self) -> int:
+        # Hardware DirectShow buffers several frames per settle; mock needs minimal flush.
+        return 2 if isinstance(self.frames, MockFrameProvider) else 10
+
     def capture_initial_baseline(self) -> Path:
         """Save raw initial baseline image before any UVC/LUT adjustments and advance to Focus."""
         _, frames = self._require_open()
-        frames.flush_buffer(2)
+        frames.flush_buffer(self._flush_count())
         baseline_float = frames.read_averaged_frames(5)
         baseline_u8 = np.clip(np.rint(baseline_float * 255.0), 0, 255).astype(np.uint8)
         framing = analyze_framing(baseline_u8)
@@ -409,13 +413,16 @@ class GuiCalibrationSession:
     def run_focus_step(self) -> tuple[int | None, float]:
         """Reset digital controls to factory defaults and optimize hardware Focus."""
         ctrl, frames = self._require_open()
+        flush_n = self._flush_count()
         if not self._manual_reset_done:
             ctrl.reset_to_clean_manual()
             self._manual_reset_done = True
-            frames.flush_buffer(2)
+            frames.flush_buffer(flush_n)
             logger.info("Disabled auto modes and reset digital controls to factory neutral")
 
-        self._focus_val, self._focus_sharpness = calibrate_focus_step(ctrl, frames, flush_count=2)
+        self._focus_val, self._focus_sharpness = calibrate_focus_step(
+            ctrl, frames, flush_count=flush_n
+        )
         logger.info(
             "Stage 1 Focus complete -> focus=%s | laplacian_sharpness=%.2f",
             self._focus_val,
@@ -429,7 +436,9 @@ class GuiCalibrationSession:
         """Validate white-sheet anti-clipping exposure and optimize hardware White Balance."""
         ctrl, frames = self._require_open()
         self._sync_demo_stage()
-        self._wb_val, self._wb_report = calibrate_white_balance_step(ctrl, frames, flush_count=2)
+        self._wb_val, self._wb_report = calibrate_white_balance_step(
+            ctrl, frames, flush_count=self._flush_count()
+        )
         logger.info(
             "Stage 1 White Balance complete -> wb=%sK | sheet_status=%s | rgb=%s | clip=%.2f%%",
             self._wb_val,
@@ -449,7 +458,7 @@ class GuiCalibrationSession:
             ctrl,
             frames,
             sharp_baseline=max(1.0, self._focus_sharpness),
-            flush_count=2,
+            flush_count=self._flush_count(),
         )
         snap = ctrl.snapshot()
         res = Stage1Result(
@@ -498,7 +507,7 @@ class GuiCalibrationSession:
             raise ValueError(f"Unknown Stage 2 shot {shot_key!r}; expected A, B, C, or D")
 
         self._sync_demo_stage()
-        frames.flush_buffer(2)
+        frames.flush_buffer(self._flush_count())
         averaged = frames.read_averaged_frames(counts[key])
         self._captures[key] = averaged
 
@@ -551,7 +560,7 @@ class GuiCalibrationSession:
         # Capture fresh final frame in normal posture and apply clean-room OBS LUT + Sharpen
         self.step = CalibrationStep.COMPLETE
         self._sync_demo_stage()
-        frames.flush_buffer(2)
+        frames.flush_buffer(self._flush_count())
         final_raw = frames.read_averaged_frames(5)
         final_processed_u8 = apply_obs_pipeline(
             final_raw,
