@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from max_cam.gui.app import MaxCamGuiApp, launch_gui
 from max_cam.gui.overlays import (
     FramingStatus,
     OverlayMode,
@@ -24,8 +25,10 @@ __all__ = [
     "GuiSessionArtifacts",
     "GuiSessionConfig",
     "LiveFrameSample",
+    "MaxCamGuiApp",
     "OverlayMode",
     "STEP_DESCRIPTIONS",
     "analyze_framing",
+    "launch_gui",
     "render_didactic_overlay",
 ]
