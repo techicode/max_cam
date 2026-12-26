@@ -28,12 +28,12 @@ Connect Stage 1, Stage 2, and rollback protection into the user-facing `calibrat
 
 ### Tasks
 
-- [ ] Task 2.1: Implement `src/max_cam/calibration/wizard.py` (`run_interactive_calibration` orchestrating pre-flight device/settings selection, `uvc_rollback_guard` + `UVCBackupManager`, Stage 1 prompts, Stage 2 4-capture countdowns with white-sheet check, and verified artifact export) and export in `src/max_cam/calibration/__init__.py`.
-- [ ] Task 2.2: Wire `calibrate` and `deploy-obs` in `src/max_cam/cli.py` and write `tests/test_calibrate_cli.py` testing full wizard flow, `KeyboardInterrupt` rollback, and `deploy-obs` via `CliRunner`.
+- [x] Task 2.1: Implement `src/max_cam/calibration/wizard.py` (`run_interactive_calibration` orchestrating pre-flight device/settings selection, `uvc_rollback_guard` + `UVCBackupManager`, Stage 1 prompts, Stage 2 4-capture countdowns with white-sheet check, and verified artifact export) and export in `src/max_cam/calibration/__init__.py`.
+- [x] Task 2.2: Wire `calibrate` and `deploy-obs` in `src/max_cam/cli.py` and write `tests/test_calibrate_cli.py` testing full wizard flow, `KeyboardInterrupt` rollback, and `deploy-obs` via `CliRunner`.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/calibration-cli-obs`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/calibration-cli-obs`.
 
 ## Phase 3: Project Documentation (`README.md`) & Final Product Verification
 

@@ -1,7 +1,7 @@
 # Track: Interactive calibrate Wizard, Isolated obs-websocket v5 Deployment & Docs
 
 **ID:** `calibration-cli-obs_20261226`
-**Status:** In Progress (Phase 1/3 complete)
+**Status:** In Progress (Phase 2/3 complete)
 
 ## Documents
 
@@ -10,8 +10,8 @@
 
 ## Progress
 
-- Phases: 1/3 complete
-- Tasks: 2/6 complete
+- Phases: 2/3 complete
+- Tasks: 4/6 complete
 
 ## Quick Links
 
