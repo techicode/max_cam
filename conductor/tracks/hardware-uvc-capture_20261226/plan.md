@@ -3,7 +3,7 @@
 **Track ID:** `hardware-uvc-capture_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [ ] Not Started
+**Status:** [x] Complete
 
 ## Overview
 
@@ -15,12 +15,12 @@ Implement FFmpeg/PyAV `MJPEG` capture with explicit `Rec. 709` + `Partial`/`Full
 
 ### Tasks
 
-- [ ] Task 1.1: Implement `src/max_cam/capture/pyav.py` (`PyAVFrameProvider`, `list_av_video_devices`) supporting `dshow`/`v4l2`, explicit `Rec. 709` (`itu709`) and `Partial` (`mpeg`) / `Full` (`jpeg`), `flush_buffer`, and `CameraBusyError` translation.
-- [ ] Task 1.2: Export `PyAVFrameProvider` in `src/max_cam/capture/__init__.py` and write `tests/test_pyav_capture.py` verifying `av.open` parameters, color range/space reformatting, buffer flush, and locked-camera detection via mocks.
+- [x] Task 1.1: Implement `src/max_cam/capture/pyav.py` (`PyAVFrameProvider`, `list_av_video_devices`) supporting `dshow`/`v4l2`, explicit `Rec. 709` (`itu709`) and `Partial` (`mpeg`) / `Full` (`jpeg`), `flush_buffer`, and `CameraBusyError` translation.
+- [x] Task 1.2: Export `PyAVFrameProvider` in `src/max_cam/capture/__init__.py` and write `tests/test_pyav_capture.py` verifying `av.open` parameters, color range/space reformatting, buffer flush, and locked-camera detection via mocks.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
 
 ## Phase 2: Windows DirectShow COM & Linux `v4l2-ctl` UVC Backends (`src/max_cam/uvc/`)
 
@@ -28,13 +28,13 @@ Implement dynamic hardware UVC control discovery and mutation for Windows and Li
 
 ### Tasks
 
-- [ ] Task 2.1: Implement `src/max_cam/uvc/windows_dshow.py` (`DirectShowUVCController` using DirectShow COM `ICreateDevEnum`, `IAMCameraControl`, and `IAMVideoProcAmp`) with dynamic `GetRange` discovery, `Get`/`Set`, and `settle_ms` waiting.
-- [ ] Task 2.2: Implement `src/max_cam/uvc/linux_v4l2.py` (`V4L2UVCController` wrapping `v4l2-ctl`) and `src/max_cam/uvc/factory.py` (`discover_uvc_devices`, `create_uvc_controller`), exporting in `src/max_cam/uvc/__init__.py`.
-- [ ] Task 2.3: Write `tests/test_uvc_backends.py` verifying DirectShow COM mocks, `v4l2-ctl` output parsing, dynamic step snapping, auto-mode toggles, and platform factory dispatch.
+- [x] Task 2.1: Implement `src/max_cam/uvc/windows_dshow.py` (`DirectShowUVCController` using DirectShow COM `ICreateDevEnum`, `IAMCameraControl`, and `IAMVideoProcAmp`) with dynamic `GetRange` discovery, `Get`/`Set`, and `settle_ms` waiting.
+- [x] Task 2.2: Implement `src/max_cam/uvc/linux_v4l2.py` (`V4L2UVCController` wrapping `v4l2-ctl`) and `src/max_cam/uvc/factory.py` (`discover_uvc_devices`, `create_uvc_controller`), exporting in `src/max_cam/uvc/__init__.py`.
+- [x] Task 2.3: Write `tests/test_uvc_backends.py` verifying DirectShow COM mocks, `v4l2-ctl` output parsing, dynamic step snapping, auto-mode toggles, and platform factory dispatch.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
 
 ## Phase 3: Hardware CLI Commands (`list-devices`, `apply-uvc`, `restore-backup`, `preview`)
 
@@ -42,18 +42,18 @@ Implement live side-by-side preview and connect all 4 hardware management comman
 
 ### Tasks
 
-- [ ] Task 3.1: Implement `src/max_cam/capture/preview_live.py` (live Raw vs. `apply_obs_pipeline` comparison runner) and wire `list-devices`, `apply-uvc`, `restore-backup`, and `preview` in `src/max_cam/cli.py`.
-- [ ] Task 3.2: Write `tests/test_hardware_cli.py` testing all 4 commands via `CliRunner` with mocked UVC/PyAV providers and bounded live preview execution.
+- [x] Task 3.1: Implement `src/max_cam/capture/preview_live.py` (live Raw vs. `apply_obs_pipeline` comparison runner) and wire `list-devices`, `apply-uvc`, `restore-backup`, and `preview` in `src/max_cam/cli.py`.
+- [x] Task 3.2: Write `tests/test_hardware_cli.py` testing all 4 commands via `CliRunner` with mocked UVC/PyAV providers and bounded live preview execution.
 
 ### Verification
 
-- [ ] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam --help` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
+- [x] `uv run pytest`, `uv run ruff check src tests`, and `uv run max-cam --help` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
 
 ## Final Verification
 
-- [ ] All acceptance criteria in [spec.md](./spec.md) met.
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly.
-- [ ] `conductor/tracks.md` and track status updated, `track/hardware-uvc-capture` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
+- [x] All acceptance criteria in [spec.md](./spec.md) met.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly.
+- [x] `conductor/tracks.md` and track status updated, `track/hardware-uvc-capture` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
 
 ---
 
