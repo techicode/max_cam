@@ -1,0 +1,29 @@
+# Conductor - AutoCamCal-OBS (`max_cam`)
+
+Centro de navegación y contexto del proyecto **AutoCamCal-OBS**.
+
+## Enlaces Rápidos
+
+- [Definición del Producto](./product.md)
+- [Guías del Producto](./product-guidelines.md)
+- [Stack Tecnológico](./tech-stack.md)
+- [Flujo de Trabajo y Commits](./workflow.md)
+- [Registro de Tracks](./tracks.md)
+- [Guía de Estilo Python](./code_styleguides/python.md)
+- [Plan Base del Proyecto](../plan.md)
+
+## Tracks Planificados (Hoja de Ruta)
+
+1. `scaffold-core` — Estructura `uv`/`pyproject.toml`, modelos Pydantic, interfaces base y persistencia/rollback JSON.
+2. `color-engine` — Conversiones de color, filtros OBS *clean-room* en Python, I/O + validación `.cube` 33x33x33 y `before_after.png`.
+3. `lut-optimizer-sim` — Proveedores sintéticos (`MockUVCController`/`MockFrameProvider`), métricas de visión, optimizador paramétrico PCHIP y comando `simulate`.
+4. `hardware-uvc-capture` — `PyAVFrameProvider` (`MJPEG`, `Rec. 709`, `Partial`/`Full`), backends UVC (`DirectShow COM` Windows / `v4l2-ctl` Linux) y comandos `list-devices`, `apply-uvc`, `restore-backup`, `preview`.
+5. `calibration-cli-obs` — Calibración física Etapa 1, asistente de 4 capturas Etapa 2, módulo aislado `obs/` (`obs-websocket` v5) y comandos `calibrate` y `deploy-obs`.
+
+## Tracks Activos
+
+<!-- Auto-populated by /conductor-new-track -->
+
+## Próximo Paso
+
+Ejecutar `/conductor-new-track` para crear la especificación y el plan de implementación del **Track 1 (`scaffold-core`)**.

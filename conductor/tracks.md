@@ -1,0 +1,14 @@
+# Registro de Tracks
+
+| Status | Track ID | Title | Created | Updated |
+| ------ | -------- | ----- | ------- | ------- |
+
+<!-- Tracks registered by /conductor-new-track -->
+
+## Hoja de Ruta Planificada (Pendiente de Registrar con `/conductor-new-track`)
+
+1. **`scaffold-core`** — Scaffold `uv`/`pyproject.toml`, `.gitignore`, esquemas Pydantic, interfaces `UVCController`/`FrameProvider`, gestor de perfiles y backups JSON, CLI base.
+2. **`color-engine`** — Conversiones de color (sRGB/Linear/Oklab/YCbCr), filtros OBS *clean-room* (LUT trilineal + Sharpen), lector/escritor/validador `.cube` 33x33x33, comparativa `before_after.png`.
+3. **`lut-optimizer-sim`** — `MockUVCController` (con rollback) + `MockFrameProvider` sintético, métricas de visión (rostro, hoja blanca anti-clipping, ruido temporal, motion blur, ángulo piel YCbCr), optimizador paramétrico `PchipInterpolator` + presets `--style` y comando `simulate`.
+4. **`hardware-uvc-capture`** — `PyAVFrameProvider` (`MJPEG`, `Rec. 709`, `Partial`/`Full`, detección de cámara ocupada), backends UVC (`DirectShow COM` Windows / `v4l2-ctl` Linux) y comandos `list-devices`, `apply-uvc`, `restore-backup`, `preview`.
+5. **`calibration-cli-obs`** — Calibración física Etapa 1, asistente guiado 4 capturas Etapa 2, módulo aislado `obs/` (`obsws-python` v5) y comandos `calibrate` y `deploy-obs`.

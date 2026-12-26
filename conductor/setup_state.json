@@ -1,0 +1,69 @@
+{
+  "status": "complete",
+  "project_type": "greenfield",
+  "current_section": "styleguides",
+  "current_question": 2,
+  "completed_sections": [
+    "product",
+    "guidelines",
+    "tech_stack",
+    "workflow",
+    "styleguides"
+  ],
+  "answers": {
+    "product_name": "AutoCamCal-OBS (max_cam)",
+    "product_description": "Herramienta standalone en Python para calibrar automáticamente webcams UVC (caso base Logitech C920) con OBS cerrado y generar un 3D LUT (.cube 33x33x33) y perfil optimizado con paridad matemática de OBS.",
+    "problem_statement": "Calibrar una webcam manualmente para OBS produce inconsistencias de color/rango (cv2 vs OBS Rec.709 Partial/Full), apilar múltiples filtros degrada la imagen, y cámaras como la C920 pierden sus ajustes UVC tras reiniciar.",
+    "target_users": "Streamers, creadores de contenido y desarrolladores que usan webcams UVC con OBS Studio en Windows y Linux.",
+    "key_goals": [
+      "Calibración física secuencial UVC (Focus, White Balance, Exposure, Gain) con respaldo y rollback automático",
+      "Captura guiada de 4 tomas y optimizador paramétrico de LUT 33x33x33 en Oklab/YCbCr con paridad clean-room de OBS",
+      "Persistencia de perfiles JSON, simulación sin hardware (simulate/pytest) y despliegue opcional vía obs-websocket v5"
+    ],
+    "voice_and_tone": "Técnico, conciso y directo (código y símbolos en inglés; documentación del proyecto y guía interactiva CLI en español).",
+    "design_principles": [
+      "Paridad estricta de decodificación y filtros con OBS (PyAV Rec.709 Partial/Full, clean-room Python LUT+Sharpen, un solo LUT sin apilar filtros, nombres versionados)",
+      "Seguridad de hardware UVC (descubrimiento dinámico de rangos, settle_ms, controles digitales neutros, backup y rollback en error/Ctrl+C)",
+      "Rigor matemático sin hardware requerido para tests (anti-clipping en hoja blanca, curvas monotónicas PCHIP, verificación post-exportación .cube, suite pytest y comando simulate)"
+    ],
+    "tech_stack": {
+      "language": "Python 3.12+ (compatible 3.11+, entorno gestionado con uv y pyproject.toml)",
+      "capture": "av (PyAV 16.0.1 / FFmpeg) con MJPEG, Rec. 709 y rango Partial/Full explícito",
+      "uvc_control": "Interfaz UVCController: DirectShow COM (comtypes/ctypes) en Windows, v4l2-ctl en Linux, MockUVCController para pruebas",
+      "vision_and_math": "numpy, scipy (PchipInterpolator, optimización), opencv-python, Pillow",
+      "cli_and_models": "typer, rich, pydantic",
+      "obs_integration": "obsws-python (opcional/aislado en módulo obs/)",
+      "testing": "pytest"
+    },
+    "workflow": {
+      "git_branching": "Rama main + ramas track/<nombre> con merge --no-ff al cerrar cada track",
+      "commit_strategy": "Conventional Commits atómicos por tarea (feat:, fix:, test:, docs:, chore:, refactor:) + push al cerrar cada fase/track",
+      "tdd_strictness": "Moderate TDD (tests junto con la implementación, pytest/simulate obligatorio antes de commitear)",
+      "verification_checkpoints": "After each phase/track completion + before every commit"
+    },
+    "styleguides": {
+      "languages": [
+        "Python"
+      ]
+    },
+    "repository": {
+      "remote": "https://github.com/techicode/max_cam.git",
+      "environment_os": "Windows 10 (10.0.19045)",
+      "detected_devices": [
+        "HD Pro Webcam C920"
+      ]
+    }
+  },
+  "files_created": [
+    "conductor/index.md",
+    "conductor/product.md",
+    "conductor/product-guidelines.md",
+    "conductor/tech-stack.md",
+    "conductor/workflow.md",
+    "conductor/tracks.md",
+    "conductor/code_styleguides/python.md",
+    ".gitignore"
+  ],
+  "started_at": "2026-12-26T18:19:04-03:00",
+  "last_updated": "2026-12-26T18:22:00-03:00"
+}
