@@ -36,15 +36,14 @@ def test_cli_version_and_help() -> None:
     [
         ["list-devices"],
         ["restore-backup"],
-        ["simulate"],
         ["calibrate"],
         ["preview", "dia"],
         ["apply-uvc", "dia"],
         ["deploy-obs", "dia", "--source", "Webcam"],
     ],
 )
-def test_cli_registered_commands_fail_explicitly_until_implemented(args: list[str]) -> None:
-    """Stub commands report planned track clearly and exit non-zero."""
+def test_cli_unimplemented_hardware_commands_fail_explicitly(args: list[str]) -> None:
+    """Pending Track 4/5 hardware commands report planned track clearly and exit non-zero."""
     result = runner.invoke(app, args)
     assert result.exit_code == 2
     assert "Track" in result.stdout
