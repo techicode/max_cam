@@ -2,17 +2,22 @@
   "id": "lut-optimizer-sim_20261226",
   "title": "Synthetic Providers, Vision Metrics, Parametric LUT Optimizer & simulate CLI",
   "type": "feature",
-  "status": "pending",
+  "status": "in_progress",
   "branch": "track/lut-optimizer-sim",
   "created": "2026-12-26T18:39:45-03:00",
-  "updated": "2026-12-26T18:39:45-03:00",
+  "updated": "2026-12-26T18:43:00-03:00",
+  "current_phase": 2,
+  "current_task": "2.1",
   "phases": {
     "total": 4,
-    "completed": 0
+    "completed": 1
   },
   "tasks": {
     "total": 9,
-    "completed": 0
+    "completed": 3
   },
-  "commits": []
+  "commits": [
+    "ebbb71f: feat(mock): add MockUVCController and physically reactive MockFrameProvider (lut-optimizer-sim_20261226)",
+    "dfe9c7c: test(mock): verify dynamic specs, UVC scene physics, and rollback guard (lut-optimizer-sim_20261226)"
+  ]
 }

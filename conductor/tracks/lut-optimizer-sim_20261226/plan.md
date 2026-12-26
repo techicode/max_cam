@@ -3,7 +3,7 @@
 **Track ID:** `lut-optimizer-sim_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [ ] Not Started
+**Status:** [~] In Progress
 
 ## Overview
 
@@ -15,13 +15,13 @@ Build realistic hardware-free simulation primitives with rollback support and ph
 
 ### Tasks
 
-- [ ] Task 1.1: Implement `src/max_cam/uvc/mock.py` (`MockUVCController` with dynamic control specs, optional `settle_ms` simulation, auto-mode toggling, snapshot/restore) and export in `src/max_cam/uvc/__init__.py`.
-- [ ] Task 1.2: Implement `src/max_cam/capture/mock.py` (`SyntheticSceneProfile` presets and `MockFrameProvider` reacting to `Focus`, `White Balance`, `Exposure`, `Gain`, and shot stages A/B/C/D) and export in `src/max_cam/capture/__init__.py`.
-- [ ] Task 1.3: Write `tests/test_mocks.py` verifying dynamic specs, physical response to UVC changes, and rollback via `uvc_rollback_guard` on errors and `KeyboardInterrupt`.
+- [x] Task 1.1: Implement `src/max_cam/uvc/mock.py` (`MockUVCController` with dynamic control specs, optional `settle_ms` simulation, auto-mode toggling, snapshot/restore) and export in `src/max_cam/uvc/__init__.py`.
+- [x] Task 1.2: Implement `src/max_cam/capture/mock.py` (`SyntheticSceneProfile` presets and `MockFrameProvider` reacting to `Focus`, `White Balance`, `Exposure`, `Gain`, and shot stages A/B/C/D) and export in `src/max_cam/capture/__init__.py`.
+- [x] Task 1.3: Write `tests/test_mocks.py` verifying dynamic specs, physical response to UVC changes, and rollback via `uvc_rollback_guard` on errors and `KeyboardInterrupt`.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
 
 ## Phase 2: Computer Vision Metrics (`src/max_cam/vision/`)
 
