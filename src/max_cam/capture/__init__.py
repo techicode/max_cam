@@ -9,6 +9,7 @@ from max_cam.capture.mock import (
     SyntheticSceneProfile,
     SyntheticStage,
 )
+from max_cam.capture.preview_live import run_live_preview
 from max_cam.capture.pyav import (
     PyAVFrameProvider,
     list_av_video_devices,
@@ -27,4 +28,5 @@ __all__ = [
     "list_av_video_devices",
     "parse_ffmpeg_dshow_devices",
     "parse_v4l2_devices",
+    "run_live_preview",
 ]
