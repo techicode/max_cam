@@ -29,12 +29,12 @@ Implement face/skin ROI detection, white-sheet anti-clipping validation, sharpne
 
 ### Tasks
 
-- [ ] Task 2.1: Implement `src/max_cam/vision/metrics.py` (`detect_face_roi`, `evaluate_white_sheet_roi`, `laplacian_sharpness`, `temporal_noise_std`, `motion_blur_score`, `skin_clipping_and_luma`, `evaluate_skin_tone_ycbcr`) and export in `src/max_cam/vision/__init__.py`.
-- [ ] Task 2.2: Write `tests/test_vision.py` testing white-sheet clipping/underexposure detection, Laplacian sharpness focus peak, temporal noise, motion blur, and YCbCr skin-tone angle.
+- [x] Task 2.1: Implement `src/max_cam/vision/metrics.py` (`detect_face_roi`, `evaluate_white_sheet_roi`, `laplacian_sharpness`, `temporal_noise_std`, `motion_blur_score`, `skin_clipping_and_luma`, `evaluate_skin_tone_ycbcr`) and export in `src/max_cam/vision/__init__.py`.
+- [x] Task 2.2: Write `tests/test_vision.py` testing white-sheet clipping/underexposure detection, Laplacian sharpness focus peak, temporal noise, motion blur, and YCbCr skin-tone angle.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/lut-optimizer-sim`.
 
 ## Phase 3: Parametric Regularized LUT Optimizer (`src/max_cam/color/optimizer.py`)
 
