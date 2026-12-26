@@ -26,7 +26,7 @@ Centro de navegación y contexto del proyecto **AutoCamCal-OBS**.
 - [x] [`color-engine_20261226` — Color Space Math, Clean-Room OBS Parity Filters & .cube I/O](./tracks/color-engine_20261226/index.md)
 - [x] [`lut-optimizer-sim_20261226` — Synthetic Providers, Vision Metrics, Parametric LUT Optimizer & simulate CLI](./tracks/lut-optimizer-sim_20261226/index.md)
 - [x] [`hardware-uvc-capture_20261226` — PyAV Capture Engine, Physical UVC Backends & Hardware CLI Commands](./tracks/hardware-uvc-capture_20261226/index.md)
-- [ ] [`calibration-cli-obs_20261226` — Interactive calibrate Wizard, Isolated obs-websocket v5 Deployment & Docs](./tracks/calibration-cli-obs_20261226/index.md)
+- [~] [`calibration-cli-obs_20261226` — Interactive calibrate Wizard, Isolated obs-websocket v5 Deployment & Docs](./tracks/calibration-cli-obs_20261226/index.md)
 
 <!-- Auto-populated by /conductor-new-track -->
 

@@ -3,7 +3,7 @@
 **Track ID:** `calibration-cli-obs_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [ ] Not Started
+**Status:** [~] In Progress
 
 ## Overview
 
@@ -15,12 +15,12 @@ Encapsulate `obsws-python` inside `obs/` to idempotently deploy `clut_filter` + 
 
 ### Tasks
 
-- [ ] Task 1.1: Implement `src/max_cam/obs/client.py` (`OBSFilterDeployer`, `OBSDeployReport`, `deploy_profile_to_obs`) and export in `src/max_cam/obs/__init__.py` (create/update `clut_filter` with absolute `.cube` path and `sharpness_filter`, warn on redundant stacked color filters, translate connection/API errors to `OBSIntegrationError`).
-- [ ] Task 1.2: Write `tests/test_obs_client.py` verifying filter creation, idempotent update, stacked filter warning, missing `.cube` guard, and unreachable OBS error handling via mocked `ReqClient`.
+- [x] Task 1.1: Implement `src/max_cam/obs/client.py` (`OBSFilterDeployer`, `OBSDeployReport`, `deploy_profile_to_obs`) and export in `src/max_cam/obs/__init__.py` (create/update `clut_filter` with absolute `.cube` path and `sharpness_filter`, warn on redundant stacked color filters, translate connection/API errors to `OBSIntegrationError`).
+- [x] Task 1.2: Write `tests/test_obs_client.py` verifying filter creation, idempotent update, stacked filter warning, missing `.cube` guard, and unreachable OBS error handling via mocked `ReqClient`.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/calibration-cli-obs`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/calibration-cli-obs`.
 
 ## Phase 2: Interactive Guided `calibrate` Wizard & CLI Wiring (`wizard.py`, `cli.py`)
 
