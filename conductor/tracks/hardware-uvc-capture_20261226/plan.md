@@ -28,13 +28,13 @@ Implement dynamic hardware UVC control discovery and mutation for Windows and Li
 
 ### Tasks
 
-- [ ] Task 2.1: Implement `src/max_cam/uvc/windows_dshow.py` (`DirectShowUVCController` using DirectShow COM `ICreateDevEnum`, `IAMCameraControl`, and `IAMVideoProcAmp`) with dynamic `GetRange` discovery, `Get`/`Set`, and `settle_ms` waiting.
-- [ ] Task 2.2: Implement `src/max_cam/uvc/linux_v4l2.py` (`V4L2UVCController` wrapping `v4l2-ctl`) and `src/max_cam/uvc/factory.py` (`discover_uvc_devices`, `create_uvc_controller`), exporting in `src/max_cam/uvc/__init__.py`.
-- [ ] Task 2.3: Write `tests/test_uvc_backends.py` verifying DirectShow COM mocks, `v4l2-ctl` output parsing, dynamic step snapping, auto-mode toggles, and platform factory dispatch.
+- [x] Task 2.1: Implement `src/max_cam/uvc/windows_dshow.py` (`DirectShowUVCController` using DirectShow COM `ICreateDevEnum`, `IAMCameraControl`, and `IAMVideoProcAmp`) with dynamic `GetRange` discovery, `Get`/`Set`, and `settle_ms` waiting.
+- [x] Task 2.2: Implement `src/max_cam/uvc/linux_v4l2.py` (`V4L2UVCController` wrapping `v4l2-ctl`) and `src/max_cam/uvc/factory.py` (`discover_uvc_devices`, `create_uvc_controller`), exporting in `src/max_cam/uvc/__init__.py`.
+- [x] Task 2.3: Write `tests/test_uvc_backends.py` verifying DirectShow COM mocks, `v4l2-ctl` output parsing, dynamic step snapping, auto-mode toggles, and platform factory dispatch.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/hardware-uvc-capture`.
 
 ## Phase 3: Hardware CLI Commands (`list-devices`, `apply-uvc`, `restore-backup`, `preview`)
 
