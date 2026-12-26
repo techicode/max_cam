@@ -1,0 +1,18 @@
+{
+  "id": "calibration-cli-obs_20261226",
+  "title": "Interactive calibrate Wizard, Isolated obs-websocket v5 Deployment & Docs",
+  "type": "feature",
+  "status": "pending",
+  "branch": "track/calibration-cli-obs",
+  "created": "2026-12-26T19:11:00-03:00",
+  "updated": "2026-12-26T19:11:00-03:00",
+  "phases": {
+    "total": 3,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 6,
+    "completed": 0
+  },
+  "commits": []
+}
