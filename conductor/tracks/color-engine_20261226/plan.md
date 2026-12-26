@@ -28,12 +28,12 @@ Implement clean-room NumPy equivalents of OBS `clut_filter` and `sharpness_filte
 
 ### Tasks
 
-- [ ] Task 2.1: Implement `src/max_cam/color/obs_filters.py` (`apply_lut_trilinear`, `apply_sharpen`, `apply_obs_pipeline`) applying trilinear 3D LUT interpolation in `[0, 1]` sRGB + `lerp` blending followed by spatial `Sharpen`.
-- [ ] Task 2.2: Write `tests/test_obs_filters.py` verifying identity LUT invariance, `lerp` amount blending, post-LUT sharpen ordering, and exact numerical parity against an independent pure-Python reference trilinear evaluator.
+- [x] Task 2.1: Implement `src/max_cam/color/obs_filters.py` (`apply_lut_trilinear`, `apply_sharpen`, `apply_obs_pipeline`) applying trilinear 3D LUT interpolation in `[0, 1]` sRGB + `lerp` blending followed by spatial `Sharpen`.
+- [x] Task 2.2: Write `tests/test_obs_filters.py` verifying identity LUT invariance, `lerp` amount blending, post-LUT sharpen ordering, and exact numerical parity against an independent pure-Python reference trilinear evaluator.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/color-engine`.
 
 ## Phase 3: `.cube` I/O, Mandatory Post-Export Verification & `before_after.png`
 
