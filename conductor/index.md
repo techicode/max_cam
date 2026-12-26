@@ -26,10 +26,10 @@ Centro de navegación y contexto del proyecto **AutoCamCal-OBS**.
 - [x] [`color-engine_20261226` — Color Space Math, Clean-Room OBS Parity Filters & .cube I/O](./tracks/color-engine_20261226/index.md)
 - [x] [`lut-optimizer-sim_20261226` — Synthetic Providers, Vision Metrics, Parametric LUT Optimizer & simulate CLI](./tracks/lut-optimizer-sim_20261226/index.md)
 - [x] [`hardware-uvc-capture_20261226` — PyAV Capture Engine, Physical UVC Backends & Hardware CLI Commands](./tracks/hardware-uvc-capture_20261226/index.md)
-- [ ] [`calibration-cli-obs_20261226` — Interactive calibrate Wizard, Isolated obs-websocket v5 Deployment & Docs](./tracks/calibration-cli-obs_20261226/index.md)
+- [x] [`calibration-cli-obs_20261226` — Interactive calibrate Wizard, Isolated obs-websocket v5 Deployment & Docs](./tracks/calibration-cli-obs_20261226/index.md)
 
 <!-- Auto-populated by /conductor-new-track -->
 
 ## Próximo Paso
 
-Ejecutar `/conductor-implement calibration-cli-obs_20261226` para implementar el **Track 5 (`calibration-cli-obs_20261226`)** en la rama `track/calibration-cli-obs`.
+Todos los 5 tracks de la hoja de ruta están completados. Ejecutar `uv run max-cam list-devices` / `uv run max-cam calibrate` o revisar `/conductor-status`.

@@ -3,7 +3,7 @@
 **Track ID:** `calibration-cli-obs_20261226`
 **Spec:** [spec.md](./spec.md)
 **Created:** 2026-12-26
-**Status:** [ ] Not Started
+**Status:** [x] Complete
 
 ## Overview
 
@@ -15,12 +15,12 @@ Encapsulate `obsws-python` inside `obs/` to idempotently deploy `clut_filter` + 
 
 ### Tasks
 
-- [ ] Task 1.1: Implement `src/max_cam/obs/client.py` (`OBSFilterDeployer`, `OBSDeployReport`, `deploy_profile_to_obs`) and export in `src/max_cam/obs/__init__.py` (create/update `clut_filter` with absolute `.cube` path and `sharpness_filter`, warn on redundant stacked color filters, translate connection/API errors to `OBSIntegrationError`).
-- [ ] Task 1.2: Write `tests/test_obs_client.py` verifying filter creation, idempotent update, stacked filter warning, missing `.cube` guard, and unreachable OBS error handling via mocked `ReqClient`.
+- [x] Task 1.1: Implement `src/max_cam/obs/client.py` (`OBSFilterDeployer`, `OBSDeployReport`, `deploy_profile_to_obs`) and export in `src/max_cam/obs/__init__.py` (create/update `clut_filter` with absolute `.cube` path and `sharpness_filter`, warn on redundant stacked color filters, translate connection/API errors to `OBSIntegrationError`).
+- [x] Task 1.2: Write `tests/test_obs_client.py` verifying filter creation, idempotent update, stacked filter warning, missing `.cube` guard, and unreachable OBS error handling via mocked `ReqClient`.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/calibration-cli-obs`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/calibration-cli-obs`.
 
 ## Phase 2: Interactive Guided `calibrate` Wizard & CLI Wiring (`wizard.py`, `cli.py`)
 
@@ -28,12 +28,12 @@ Connect Stage 1, Stage 2, and rollback protection into the user-facing `calibrat
 
 ### Tasks
 
-- [ ] Task 2.1: Implement `src/max_cam/calibration/wizard.py` (`run_interactive_calibration` orchestrating pre-flight device/settings selection, `uvc_rollback_guard` + `UVCBackupManager`, Stage 1 prompts, Stage 2 4-capture countdowns with white-sheet check, and verified artifact export) and export in `src/max_cam/calibration/__init__.py`.
-- [ ] Task 2.2: Wire `calibrate` and `deploy-obs` in `src/max_cam/cli.py` and write `tests/test_calibrate_cli.py` testing full wizard flow, `KeyboardInterrupt` rollback, and `deploy-obs` via `CliRunner`.
+- [x] Task 2.1: Implement `src/max_cam/calibration/wizard.py` (`run_interactive_calibration` orchestrating pre-flight device/settings selection, `uvc_rollback_guard` + `UVCBackupManager`, Stage 1 prompts, Stage 2 4-capture countdowns with white-sheet check, and verified artifact export) and export in `src/max_cam/calibration/__init__.py`.
+- [x] Task 2.2: Wire `calibrate` and `deploy-obs` in `src/max_cam/cli.py` and write `tests/test_calibrate_cli.py` testing full wizard flow, `KeyboardInterrupt` rollback, and `deploy-obs` via `CliRunner`.
 
 ### Verification
 
-- [ ] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/calibration-cli-obs`.
+- [x] `uv run pytest` and `uv run ruff check src tests` pass cleanly; atomic commit(s) on `track/calibration-cli-obs`.
 
 ## Phase 3: Project Documentation (`README.md`) & Final Product Verification
 
@@ -41,18 +41,18 @@ Document installation, OBS parity configuration, and CLI usage, and run complete
 
 ### Tasks
 
-- [ ] Task 3.1: Write `README.md` covering `uv` installation, OBS `Rec. 709` (`Partial`/`Full`) parity setup, standalone calibration workflow, all 7 CLI commands, and safety/verification guarantees.
-- [ ] Task 3.2: Run final project verification (`uv run pytest`, `uv run ruff check src tests`, `uv run max-cam --help`, `uv run max-cam simulate`, `uv run max-cam list-devices`) and finalize Conductor tracking.
+- [x] Task 3.1: Write `README.md` covering `uv` installation, OBS `Rec. 709` (`Partial`/`Full`) parity setup, standalone calibration workflow, all 7 CLI commands, and safety/verification guarantees.
+- [x] Task 3.2: Run final project verification (`uv run pytest`, `uv run ruff check src tests`, `uv run max-cam --help`, `uv run max-cam simulate`, `uv run max-cam list-devices`) and finalize Conductor tracking.
 
 ### Verification
 
-- [ ] `uv run pytest`, `uv run ruff check src tests`, `uv run max-cam simulate`, and `uv run max-cam list-devices` pass cleanly.
+- [x] `uv run pytest`, `uv run ruff check src tests`, `uv run max-cam simulate`, and `uv run max-cam list-devices` pass cleanly.
 
 ## Final Verification
 
-- [ ] All acceptance criteria in [spec.md](./spec.md) met.
-- [ ] All 5 roadmap tracks complete on `main`.
-- [ ] `conductor/tracks.md` and track status updated, `track/calibration-cli-obs` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
+- [x] All acceptance criteria in [spec.md](./spec.md) met.
+- [x] All 5 roadmap tracks complete on `main`.
+- [x] `conductor/tracks.md` and track status updated, `track/calibration-cli-obs` merged via `git merge --no-ff` into `main`, and pushed to `origin main`.
 
 ---
 
