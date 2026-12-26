@@ -9,12 +9,22 @@ from max_cam.capture.mock import (
     SyntheticSceneProfile,
     SyntheticStage,
 )
+from max_cam.capture.pyav import (
+    PyAVFrameProvider,
+    list_av_video_devices,
+    parse_ffmpeg_dshow_devices,
+    parse_v4l2_devices,
+)
 
 __all__ = [
     "CapturedFrame",
     "DEFAULT_SYNTHETIC_SCENES",
     "FrameProvider",
     "MockFrameProvider",
+    "PyAVFrameProvider",
     "SyntheticSceneProfile",
     "SyntheticStage",
+    "list_av_video_devices",
+    "parse_ffmpeg_dshow_devices",
+    "parse_v4l2_devices",
 ]
